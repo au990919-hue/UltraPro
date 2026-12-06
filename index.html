@@ -102,6 +102,24 @@ body.ics-circle .nic,body.ics-circle .pic{border-radius:50%}
 .icon-prev{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border-radius:12px;background:#0F2A2E}
 body.ics-diamond .icon-prev{gap:22px;padding-left:22px}
 .icon-prev .nic{margin:0}
+.sheet .frow.two{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:18px;margin-bottom:14px}
+.sheet .frow.two .half{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:8px;min-width:0}
+.sheet .frow.two .flabel{gap:9px;font-size:15px}
+.sheet .frow.two .flabel svg{width:24px;height:24px}
+.sheet .wl{margin-bottom:10px}
+.sheet .wlh,.sheet .wlr{display:grid;grid-template-columns:7fr 1fr 2fr;column-gap:10px;align-items:end}
+.sheet .wlh span{font-size:12px;color:#3A4A66;text-align:center;white-space:nowrap}
+.sheet .wlr{margin-top:5px}
+.sheet .wlr .fld{width:100%}
+.sheet .fld.wl-m{text-align:center;padding:0 4px}
+.sheet .fld.wl-p{text-align:right}
+.sheet:not(.slip) .frow{margin-bottom:13px}
+.sheet:not(.slip) .nos{margin-bottom:12px}
+.sheet:not(.slip) .sig div{height:66px;padding:10px 28px}
+.sheet:not(.slip) .sig div i{top:46px}
+.sheet:not(.slip) .terms{margin:2px 0 8px}
+.sf.wl-d,.sf.wl-m,.sf.wl-p{width:100%}.sf.wl-m{text-align:center}.sf.wl-p{text-align:right}
+
 #brand.brand{border:2px solid var(--bf,#fff);border-radius:16px;padding:10px 12px;margin:0 2px 14px;background:rgba(255,255,255,.05)}
 .brandgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:2px;align-items:center}
 .brandgrid .bname{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;font-weight:700;line-height:1.25}
@@ -855,7 +873,7 @@ function openOrder(id,opt){
     <label>Гарантия</label><div>${wInfo(o).t}</div>
     ${o.imei?`<label>IMEI</label><div class="nw">${esc(o.imei)}${o.imei2?' / '+esc(o.imei2):''}</div>`:''}
     ${PH.ok?`<label>Фото</label><div id="o-photos" class="thumbs"></div>${lock?'':`<div class="row" style="justify-content:flex-start;margin-top:6px"><button class="btn sm ghost" onclick="pickPhotos('o',${o.id})">Добавить фото</button></div>`}${SYNC.on?'<p class="note">Фото хранятся на этом устройстве и пока не синхронизируются.</p>':''}`:''}
-    ${o.work?`<label>Выполнено</label><div>${esc(o.work)}</div>`:''}
+    ${(o.wl&&o.wl.length)?`<label>Работы и гарантия</label><div>${o.wl.map(l=>`${esc(l.t||'—')}: ${l.m?l.m+' мес.':'без гарантии'}${l.p?' · '+money(l.p):''}`).join('<br>')}</div>`:(o.work?`<label>Выполнено</label><div>${esc(o.work)}</div>`:'')}
     ${itemsOf(o).length>1?`<label>Стоимость заказа (сумма услуг)</label><div><b>${money(o.price)}</b></div>`:`<label>Стоимость, сум</label><input id="price" type="number" min="0" value="${o.price}" ${lock?'disabled':priceOk?'':'readonly'}>
     ${!lock&&!priceOk?`<div class="row" style="margin-top:6px"><button class="btn sm ghost" onclick="unlockPrice(${o.id})">Изменить цену (нужно разрешение)</button></div>`:''}`}
     ${showExp?`<div class="calc">Взяли с клиента: ${money(o.price)} · расходы: ${money(expSum(o))} · ${lock?'прибыль':'ожидаемая прибыль'}: ${sign(o.price-expSum(o))}</div>`:''}
@@ -1504,8 +1522,8 @@ function saveWarranty(id){
 
 /* ---------- бланк приёмки / гарантии ---------- */
 const LANG={
-  uz:{title:'QABUL VARAQASI',sub:"telefonni ta'mirlash uchun",name:'Ism, familiya',model:'Telefon modeli',defect:'Nosozlik',sum:'Summa',cur:"so'm",warr:'Kafolat',mo:'oy',date:'Sana',cs:'Mijoz imzosi',ms:'Usta imzosi',contact:'Aloqa',imei:'IMEI',work:"Yangi qismlar yoki ta'mirlash",d:'kun',m:'oy',y:'yil'},
-  ru:{title:'КВИТАНЦИОННЫЙ ТАЛОН',sub:'на ремонт телефона',name:'Имя, фамилия',model:'Модель телефона',defect:'Неисправность',sum:'Сумма',cur:'сум',warr:'Гарантия',mo:'мес.',date:'Дата',cs:'Подпись клиента',ms:'Подпись мастера',contact:'Контакты',imei:'IMEI',work:'Новые детали или ремонт',d:'день',m:'месяц',y:'год'}
+  uz:{title:'QABUL VARAQASI',sub:"telefonni ta'mirlash uchun",name:'Ism, familiya',model:'Telefon modeli',defect:'Nosozlik',sum:'Summa',cur:"so'm",warr:'Kafolat',mo:'oy',date:'Sana',cs:'Mijoz imzosi',ms:'Usta imzosi',contact:'Aloqa',imei:'IMEI',work:"Yangi qismlar yoki ta'mirlash",terms:'Kafolat shartlari',d:'kun',m:'oy',y:'yil'},
+  ru:{title:'КВИТАНЦИОННЫЙ ТАЛОН',sub:'на ремонт телефона',name:'Имя, фамилия',model:'Модель телефона',defect:'Неисправность',sum:'Сумма',cur:'сум',warr:'Гарантия',mo:'мес.',date:'Дата',cs:'Подпись клиента',ms:'Подпись мастера',contact:'Контакты',imei:'IMEI',work:'Новые детали или ремонт',terms:'Условия гарантии',d:'день',m:'месяц',y:'год'}
 };
 const ICON={
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
@@ -1538,23 +1556,39 @@ const formName=s=>s.formName||s.name;
 const logoBig=s=>s.logo?`<img class="s-logo-img" src="${attr(s.logo)}" alt="${attr(s.name)}">`:`<div class="s-logo">${esc(formName(s)).replace('&amp;','<b>&amp;</b>')}</div>`;
 const logoSmall=s=>s.logo?`<img src="${attr(s.logo)}" alt="${attr(s.name)}">`:esc(formName(s)).replace('&amp;','<span style="color:var(--brand)">&amp;</span>');
 
+/* ---------- бланк приёмки: 4 строки работ (описание, гарантия, цена) ---------- */
+const WL_N=4;
+const plNum=x=>Number(String(x==null?'':x).replace(/\D/g,''))||0;
+function wlArr(o){
+  const l=Array.from({length:WL_N},()=>({t:'',m:'',p:''}));
+  if(o&&Array.isArray(o.wl)&&o.wl.length){o.wl.slice(0,WL_N).forEach((x,i)=>{l[i]={t:x.t||'',m:x.m?String(x.m):'',p:x.p?dots(x.p):''}});return l}
+  if(o&&o.work){l[0].t=o.work;l[0].m=o.months?String(o.months):''}
+  return l;
+}
+function wlJoin(w){return w.map(x=>String(x.t||'').trim()).filter(Boolean).join('; ')}
+function wlMax(w){return w.reduce((t,x)=>Math.max(t,+x.m||0),0)}
+function plCalc(){
+  const s=[1,2,3,4].reduce((t,i)=>t+plNum(($('p-r'+i)||{}).value),0),e=$('p-sum');
+  if(e&&s>0)e.value=dots(s);
+}
+function wlDesc(i){const m=$('p-m'+i),d=$('p-w'+i);if(m&&d&&!m.value&&!m.dataset.t&&d.value.trim())m.value=state.set.warranty||''}
 function valsFrom(o){
-  if(!o)return{num:'',name:'',model:'',d:['',''],phone:'',imei:'',work:'',sum:'',months:state.set.warranty,full:'',dd:'',mm:'',yy:''};
+  if(!o)return{num:'',name:'',model:'',d:['',''],phone:'',imei:'',work:'',w:wlArr(null),sum:'',months:state.set.warranty,full:'',dd:'',mm:'',yy:''};
   const [y,m,d]=o.date.split('-');
-  return{num:o.id,name:o.client,model:o.device,d:[o.defects[0]||'',[o.defects[1],o.defects[2]].filter(Boolean).join('; ')],phone:(phoneDigits(o.phone).length>3?o.phone:''),imei:[o.imei,o.imei2].filter(Boolean).join(' / '),work:o.work||'',sum:o.price?dots(o.price):'',months:o.months,full:'',dd:d,mm:m,yy:y};
+  return{num:o.id,name:o.client,model:o.device,d:[o.defects[0]||'',[o.defects[1],o.defects[2]].filter(Boolean).join('; ')],phone:(phoneDigits(o.phone).length>3?o.phone:''),imei:[o.imei,o.imei2].filter(Boolean).join(' / '),work:o.work||'',w:wlArr(o),sum:o.price?dots(o.price):'',months:o.months,full:'',dd:d,mm:m,yy:y};
 }
 function openPaper(id){
   const o=id?state.orders.find(x=>x.id===id):null;
   state.pvId=id||null;state.sumOk=null;state.pvUnlock=null;state.pv=valsFrom(o);$('paperWrap').classList.add('open');drawPaper();
 }
-function getVals(){const g=id=>$(id).value;return{num:g('p-num'),name:g('p-name'),model:g('p-model'),d:[g('p-d1'),g('p-d2')],phone:g('p-phone'),imei:g('p-imei'),work:g('p-work'),sum:g('p-sum'),months:g('p-months'),full:g('p-full'),dd:g('p-dd'),mm:g('p-mm'),yy:g('p-yy')}}
+function getVals(){const g=id=>$(id).value,w=[1,2,3,4].map(i=>({t:g('p-w'+i),m:g('p-m'+i),p:g('p-r'+i)}));return{num:g('p-num'),name:g('p-name'),model:g('p-model'),d:[g('p-d1'),g('p-d2')],phone:g('p-phone'),imei:g('p-imei'),work:wlJoin(w),w,sum:g('p-sum'),months:wlMax(w),full:g('p-full'),dd:g('p-dd'),mm:g('p-mm'),yy:g('p-yy')}}
 function unlockPaper(){
   const o=state.orders.find(x=>x.id===state.pvId);if(!o||o.status!=='Выдан'||!isOwner())return;
   askPin(()=>{state.pv=getVals();state.pvUnlock=o.id;logAct(`Бланк выданного заказа №${o.id} открыт для исправления`,'warn');$('dlg').close();drawPaper()},`Исправление бланка выданного заказа №${o.id}`);
 }
 function unlockSum(){
   const o=state.orders.find(x=>x.id===state.pvId);if(!o||o.status==='Выдан')return;
-  guard('price',()=>{state.sumOk=o.id;const e=$('p-sum');e.readOnly=false;e.title='';e.style.cursor='';e.focus()},`Изменение суммы в бланке заказа №${o.id}`);
+  guard('price',()=>{state.sumOk=o.id;[$('p-sum'),...[1,2,3,4].map(i=>$('p-r'+i))].forEach(e=>{if(e){e.readOnly=false;e.title='';e.style.cursor='';e.onclick=null}});const f=$('p-r1');if(f)f.focus()},`Изменение суммы в бланке заказа №${o.id}`);
 }
 function saveToOrder(){
   const o=state.orders.find(x=>x.id===state.pvId);if(!o||(o.status==='Выдан'&&state.pvUnlock!==o.id))return;
@@ -1567,8 +1601,9 @@ function saveToOrder(){
   const newPh=phoneDigits(v.phone).length>3?v.phone.trim():'—';
   if(newPh!==o.phone){notes.push(`контакт ${o.phone} → ${newPh}`);o.phone=newPh}
   {const ps=String(v.imei||'').split(/[\/,;\s]+/).map(imeiDigits).filter(Boolean);o.imei=ps[0]||'';o.imei2=ps[1]||''}
-  o.client=v.name||o.client;o.device=v.model||o.device;o.defects=[v.d[0],v.d[1],''];o.work=v.work;o.months=+v.months||0;
-  state.pv=v;logAct(`Бланк ${o.status==='Выдан'?'выданного ':''}заказа №${o.id} сохранён (сумма ${money(o.price)}, гарантия ${o.months} мес.)${notes.length?', '+notes.join(', '):''}`);toast('Сохранено в заказе');
+  o.client=v.name||o.client;o.device=v.model||o.device;o.defects=[v.d[0],v.d[1],''];
+  {const ln=v.w.filter(x=>String(x.t||'').trim()||x.m||x.p);o.wl=ln.map(x=>({t:String(x.t||'').trim(),m:+x.m||0,p:plNum(x.p)}));o.work=wlJoin(ln);if(ln.length)o.months=wlMax(ln)}
+  state.pv=v;logAct(`Бланк ${o.status==='Выдан'?'выданного ':''}заказа №${o.id} сохранён (сумма ${money(o.price)}, гарантия до ${o.months} мес., строк работ ${(o.wl||[]).length})${notes.length?', '+notes.join(', '):''}`);toast('Сохранено в заказе');
 }
 
 function fitSheet(){
@@ -1603,27 +1638,26 @@ function drawPaper(){
     <div class="sh-head"><div>${logoBig(s)}<div class="s-sub">${sub}</div></div><div class="s-slogan">${slogan}</div></div>
     <div class="s-title"><div><h2>${L.title}</h2><p>${L.sub}</p></div><div class="s-num">№ ${I('p-num',v.num)}</div></div>
     <div class="frow"><div class="flabel">${ic('user')}${L.name}</div>${I('p-name',v.name,'wide')}</div>
-    <div class="frow"><div class="flabel">${ic('phone')}${L.model}</div>${I('p-model',v.model,'wide')}</div>
+    <div class="frow two"><div class="half"><div class="flabel">${ic('phone')}${L.model}</div>${I('p-model',v.model,'wide')}</div><div class="half"><div class="flabel">${ic('ph')}${L.contact}</div>${I('p-phone',v.phone,'wide')}</div></div>
     <div class="nos"><div class="flabel">${ic('warn')}${L.defect}</div><div class="lines">${I('p-d1',v.d[0])}${I('p-d2',v.d[1])}</div></div>
-    <div class="frow"><div class="flabel">${ic('ph')}${L.contact}</div>${I('p-phone',v.phone,'wide')}</div>
     <div class="frow"><div class="flabel">${ic('phone')}${L.imei}</div>${I('p-imei',v.imei,'wide')}</div>
-    <div class="nos"><div class="flabel">${ic('tool')}${L.work}</div><div class="lines">${I('p-work',v.work)}</div></div>
+    <div class="wl"><div class="wlh"><div class="flabel">${ic('tool')}${L.work}</div><span>${L.warr}, ${L.mo}</span><span>${L.cur}</span></div>${[1,2,3,4].map(i=>`<div class="wlr"><input class="fld wl-d" id="p-w${i}" value="${attr(v.w[i-1].t)}" ${dis} aria-label="${L.work} ${i}" onchange="wlDesc(${i})"><input class="fld wl-m" id="p-m${i}" value="${attr(v.w[i-1].m)}" ${dis} inputmode="numeric" aria-label="${L.warr} ${i}" oninput="this.dataset.t=1" onfocus="this.select()"><input class="fld wl-p" id="p-r${i}" value="${attr(v.w[i-1].p)}" ${dis} inputmode="numeric" aria-label="${L.cur} ${i}" onfocus="this.select()" oninput="plCalc()" onchange="this.value=this.value?dots(plNum(this.value)):'';plCalc()"></div>`).join('')}</div>
     <div class="frow"><div class="flabel">${ic('coins')}${L.sum}</div>${I('p-sum',v.sum)}<span class="unit">${L.cur}</span></div>
-    <div class="frow"><div class="flabel">${ic('shield')}${L.warr}</div>${I('p-months',v.months)}<span class="unit">${L.mo}</span></div>
+    <div class="terms"><b>${L.terms}:</b> ${esc(uz?(s.slipTermsUz||SLIP_TERMS_UZ):(s.slipTermsRu||SLIP_TERMS_RU))}</div>
     <div class="frow"><div class="flabel">${ic('cal')}${L.date}</div><div class="dt">${I('p-full',v.full,'',L.date)}<span></span>${I('p-dd',v.dd,'',L.d)}<i>.</i>${I('p-mm',v.mm,'',L.m)}<i>.</i>${I('p-yy',v.yy,'',L.y)}</div></div>
     <div class="sig"><div>${L.cs}<i></i></div><div>${L.ms}<i></i></div></div>
     <div class="thanks"><b>${esc(thanks[0])}</b>${esc(thanks[1])}</div>
     <div class="s-foot"><div>${fc([['pin',city],['tg',s.telegram],['ig',s.instagram]])}${fc(phones.map(x=>['ph',x]))}</div><div class="logo-sm"><div>${logoSmall(s)}</div><small>${esc(w.slice(0,2).join(' '))}</small></div></div>
   </div></div>`;
-  if(fixing){const e=$('p-sum');if(e){e.disabled=true;e.title='Сумму выданного заказа можно изменить, только вернув заказ в работу'}}
-  if(order&&!lock&&!fixing&&!(can('price')||state.sumOk===order.id)){const e=$('p-sum');e.readOnly=true;e.title='Сумму может менять владелец по коду';e.style.cursor='pointer';e.onclick=()=>unlockSum()}
+  if(fixing){[$('p-sum'),...[1,2,3,4].map(i=>$('p-r'+i))].forEach(e=>{if(e){e.disabled=true;e.title='Сумму выданного заказа можно изменить, только вернув заказ в работу'}})}
+  if(order&&!lock&&!fixing&&!(can('price')||state.sumOk===order.id)){[$('p-sum'),...[1,2,3,4].map(i=>$('p-r'+i))].forEach(e=>{if(e){e.readOnly=true;e.title='Сумму может менять владелец по коду';e.style.cursor='pointer';e.onclick=()=>unlockSum()}})}
   fitSheet();
 }
 function switchLang(l){if(state.slipMode){slipLang(l);return}state.pv=getVals();state.lang=l;drawPaper()}
 function closePaper(){$('paperWrap').classList.remove('open');$('paperWrap').innerHTML='';state.slipMode=false;render()}
 function formText(){
   const v=getVals(),L=LANG[state.lang],s=state.set;
-  return [`${s.name} — ${L.title} №${v.num}`,`${L.name}: ${v.name}`,`${L.model}: ${v.model}`,`${L.contact}: ${v.phone}`,`${L.imei}: ${v.imei}`,`${L.defect}: ${v.d.filter(Boolean).join('; ')}`,`${L.work}: ${v.work}`,`${L.sum}: ${v.sum} ${L.cur}`,`${L.warr}: ${v.months} ${L.mo}`,`${L.date}: ${v.dd}.${v.mm}.${v.yy}`,'',s.phones.split('\n').join(', ')].join('\n');
+  return [`${s.name} — ${L.title} №${v.num}`,`${L.name}: ${v.name}`,`${L.model}: ${v.model}`,`${L.contact}: ${v.phone}`,`${L.imei}: ${v.imei}`,`${L.defect}: ${v.d.filter(Boolean).join('; ')}`,`${L.work}:`,...v.w.filter(x=>x.t||x.m||x.p).map((x,i)=>`${i+1}. ${x.t} | ${L.warr}: ${(+x.m)?x.m+' '+L.mo:'—'}${x.p?' | '+x.p+' '+L.cur:''}`),`${L.sum}: ${v.sum} ${L.cur}`,`${L.terms}: ${state.lang==='uz'?(s.slipTermsUz||SLIP_TERMS_UZ):(s.slipTermsRu||SLIP_TERMS_RU)}`,`${L.date}: ${v.dd}.${v.mm}.${v.yy}`,'',s.phones.split('\n').join(', ')].join('\n');
 }
 async function sheetToBlob(){
   const sh=document.querySelector('.sheet'),W=794,H=sh.offsetHeight;
@@ -1631,7 +1665,7 @@ async function sheetToBlob(){
   const live=[...sh.querySelectorAll('input')];
   [...clone.querySelectorAll('input')].forEach((inp,i)=>{
     const d=document.createElement('div');
-    d.className='sf'+(inp.classList.contains('wide')?' wide':'');
+    d.className='sf'+[...inp.classList].filter(c=>c==='wide'||c.startsWith('wl-')).map(c=>' '+c).join('');
     d.textContent=live[i].value;inp.replaceWith(d);
   });
   const css=document.querySelector('style').textContent.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -2404,7 +2438,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.41';
+const BUILD='2026-11-10.42';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
@@ -4693,7 +4727,7 @@ const WDEF=[
  {k:['qizib','qiziydi','греется'],uz:['Telefon qizib ketadi'],ru:['Телефон греется']}
 ];
 const WS_CFG={
-  'p-work':{set:()=>WT,lang:()=>state.lang},
+  'p-work':{set:()=>WT,lang:()=>state.lang},'p-w1':{set:()=>WT,lang:()=>state.lang},'p-w2':{set:()=>WT,lang:()=>state.lang},'p-w3':{set:()=>WT,lang:()=>state.lang},'p-w4':{set:()=>WT,lang:()=>state.lang},
   'p-d1':{set:()=>WDEF,lang:()=>state.lang},'p-d2':{set:()=>WDEF,lang:()=>state.lang},
   'f-d1':{set:()=>WDEF,lang:()=>state.ui==='uz'?'uz':'ru'},'f-d2':{set:()=>WDEF,lang:()=>state.ui==='uz'?'uz':'ru'}
 };
