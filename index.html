@@ -128,7 +128,11 @@ tr.ign td{opacity:.55}
 .sheet .frow.two .flabel svg{width:24px;height:24px}
 .sheet .wl{margin-bottom:10px}
 .sheet .wlh,.sheet .wlr{display:grid;grid-template-columns:7fr 1fr 2fr;column-gap:10px;align-items:end}
-.sheet .wlh span{font-size:12px;color:#3A4A66;text-align:center;white-space:nowrap}
+.sheet .wlh span{color:#14233A;white-space:nowrap}
+.sheet .wlh .wh-m{display:flex;flex-direction:column;align-items:center;line-height:1.15;font-size:15px;font-weight:700}
+.sheet .wlh .wh-m i{font-style:normal;font-size:14px;font-weight:700}
+.sheet .wlh .wh-p{text-align:right;padding-right:10px;font-size:16px;font-weight:700}
+.sheet .wlh .wh-p b{font-weight:700}
 .sheet .wlr{margin-top:5px}
 .sheet .wlr .fld{width:100%}
 .sheet .fld.wl-m{text-align:center;padding:0 4px}
@@ -1664,7 +1668,7 @@ function drawPaper(){
     <div class="frow two"><div class="half"><div class="flabel">${ic('phone')}${L.model}</div>${I('p-model',v.model,'wide')}</div><div class="half"><div class="flabel">${ic('ph')}${L.contact}</div>${I('p-phone',v.phone,'wide')}</div></div>
     <div class="nos"><div class="flabel">${ic('warn')}${L.defect}</div><div class="lines">${I('p-d1',v.d[0])}${I('p-d2',v.d[1])}</div></div>
     <div class="frow"><div class="flabel">${ic('phone')}${L.imei}</div>${I('p-imei',v.imei,'wide')}</div>
-    <div class="wl"><div class="wlh"><div class="flabel">${ic('tool')}${L.work}</div><span>${L.warr}, ${L.mo}</span><span>${L.cur}</span></div>${[1,2,3,4].map(i=>`<div class="wlr"><input class="fld wl-d" id="p-w${i}" value="${attr(v.w[i-1].t)}" ${dis} aria-label="${L.work} ${i}" onchange="wlDesc(${i})"><input class="fld wl-m" id="p-m${i}" value="${attr(v.w[i-1].m)}" ${dis} inputmode="numeric" aria-label="${L.warr} ${i}" oninput="this.dataset.t=1" onfocus="this.select()"><input class="fld wl-p" id="p-r${i}" value="${attr(v.w[i-1].p)}" ${dis} inputmode="numeric" aria-label="${L.cur} ${i}" onfocus="this.select()" oninput="plCalc()" onchange="this.value=this.value?dots(plNum(this.value)):'';plCalc()"></div>`).join('')}</div>
+    <div class="wl"><div class="wlh"><div class="flabel">${ic('tool')}${L.work}</div><span class="wh-m"><b>${L.warr}</b><i>${L.mo}</i></span><span class="wh-p"><b>${L.cur}</b></span></div>${[1,2,3,4].map(i=>`<div class="wlr"><input class="fld wl-d" id="p-w${i}" value="${attr(v.w[i-1].t)}" ${dis} aria-label="${L.work} ${i}" onchange="wlDesc(${i})"><input class="fld wl-m" id="p-m${i}" value="${attr(v.w[i-1].m)}" ${dis} inputmode="numeric" aria-label="${L.warr} ${i}" oninput="this.dataset.t=1" onfocus="this.select()"><input class="fld wl-p" id="p-r${i}" value="${attr(v.w[i-1].p)}" ${dis} inputmode="numeric" aria-label="${L.cur} ${i}" onfocus="this.select()" oninput="plCalc()" onchange="this.value=this.value?dots(plNum(this.value)):'';plCalc()"></div>`).join('')}</div>
     <div class="frow"><div class="flabel">${ic('coins')}${L.sum}</div>${I('p-sum',v.sum)}<span class="unit">${L.cur}</span></div>
     <div class="terms"><b>${L.terms}:</b> ${esc(uz?(s.slipTermsUz||SLIP_TERMS_UZ):(s.slipTermsRu||SLIP_TERMS_RU))}</div>
     <div class="frow"><div class="flabel">${ic('cal')}${L.date}</div><div class="dt">${I('p-full',v.full,'',L.date)}<span></span>${I('p-dd',v.dd,'',L.d)}<i>.</i>${I('p-mm',v.mm,'',L.m)}<i>.</i>${I('p-yy',v.yy,'',L.y)}</div></div>
@@ -2461,7 +2465,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.45';
+const BUILD='2026-11-10.46';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
