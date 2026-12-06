@@ -9,7 +9,7 @@ const DATA = process.env.DATA_FILE || path.join(DIR, 'data.json');
 const BACK = path.join(path.dirname(DATA), 'backups');
 const TRUST = process.env.TRUST_PROXY === '1';
 const OWNER = 'Владелец';
-const ARR = ['orders','parts','phones','acc','accSales','stockSales','cash','staff','contacts','suppliers','services','adjust','log','returns','writeoffs','cancellations','notes','slips','price','cnotes','sched','priv'];
+const ARR = ['orders','parts','phones','acc','accSales','stockSales','cash','staff','contacts','suppliers','services','adjust','log','returns','writeoffs','cancellations','notes','slips','price','cnotes','sched','priv','tasks'];
 const FLOOR = {orders:'nextId', cash:'nextCash', staff:'nextStaff'};
 const SESSION_MS = 30 * 864e5, OV_MS = 300e3;
 const SCHEMA = 1;   // версия структуры данных
@@ -108,6 +108,7 @@ function view(u) {
   out.log = [];
   out.priv = [];   // личные расходы владельца сотрудникам не отдаются
   out.notes = (s.notes || []).map(n => n.private ? {id:n.id, date:n.date, ts:n.ts, by:n.by, private:true, locked:true} : n);   // закрытые заметки сотрудникам не отдаются
+  out.tasks = (s.tasks || []).map(t => (t.private && t.by !== u.id && !(t.assignees || []).includes(u.id)) ? {id:t.id, private:true, locked:true, by:t.by, status:t.status, date:t.date, assignees:[]} : t);   // закрытые задачи: содержимое только по коду владельца
   out.adjust = (s.adjust || []).filter(a => a.staffId === u.id);
   out.staff = (s.staff || []).map(m => m.id === u.id ? m : {id:m.id, name:m.name, role:m.role, roleTitle:m.roleTitle, off:m.off});
   return out;
@@ -126,6 +127,19 @@ function staffRule(u, S, o, cur) {
       if (!cur) return false;
       if (cur.by !== u.id) return false;
       return cur.private ? (S.m.noteUntil || 0) > Date.now() : true;
+    }
+    case 'tasks': {
+      if (isNew) {
+        o.v.by = u.id;
+        if (!perm('tasks')) o.v.assignees = (o.v.assignees || []).filter(x => x === u.id);   // чужим сотрудникам задачи ставит владелец или сотрудник с правом
+        return true;
+      }
+      if (!cur) return false;
+      if (cur.locked) return false;
+      if (o.op === 'del') return cur.by === u.id || perm('tasks');
+      if (cur.by === u.id || perm('tasks')) return true;
+      if (!(cur.assignees || []).includes(u.id)) return false;                              // исполнитель меняет только ход работы
+      return diffKeys(cur, v).every(k => ['status','check','notes','hist','target','doneTs','doneBy','ts','pinned','pinTs'].includes(k));
     }
     case 'price': return allow('pricelist');
     case 'cnotes':
@@ -357,6 +371,19 @@ function handle(req, url, body, res) {
       }
       S.m.pinFails = (S.m.pinFails || 0) + 1;
       if (S.m.pinFails >= 5) { S.m.pinFails = 0; S.m.pinLock = Date.now() + 300e3; serverLog('Код доступа введён неверно 5 раз (закрытая заметка), ввод заблокирован на 5 минут', 'warn', u.name, u.id); }
+      return json(res, {ok:false});
+    }
+    case '/api/task/open': {
+      const w = S.m.pinLock > Date.now() ? Math.ceil((S.m.pinLock - Date.now()) / 60000) : 0;
+      if (w) return json(res, {ok:false, locked:true, wait:w});
+      if (db.pin && checkHash(db.pin, String(body.pin || ''))) {
+        S.m.pinFails = 0;
+        const t = (db.state.tasks || []).find(x => x.id === body.id);
+        if (!t) return json(res, {ok:false, error:'нет задачи'}, 404);
+        return json(res, {ok:true, task:t});
+      }
+      S.m.pinFails = (S.m.pinFails || 0) + 1;
+      if (S.m.pinFails >= 5) { S.m.pinFails = 0; S.m.pinLock = Date.now() + 300e3; serverLog('Код доступа введён неверно 5 раз (закрытая задача), ввод заблокирован на 5 минут', 'warn', u.name, u.id); }
       return json(res, {ok:false});
     }
     case '/api/password/verify': {
