@@ -2461,7 +2461,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.43';
+const BUILD='2026-11-10.44';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
@@ -5979,11 +5979,11 @@ function buyView(){
   const d=buyData(),sh=state.tk.showHidden,hid=[...d.out,...d.low].filter(x=>x.ign).length;
   const need=d.out.filter(x=>!x.ign),soon=d.low.filter(x=>!x.ign),est=[...need,...soon].filter(x=>!x.ordered).reduce((t,x)=>t+x.sug*x.cost,0);
   return `<div class="stats ra-stats"><div class="stat"><b class="${need.length?'minus':''}">${need.length}</b><span>нужно купить (нет в наличии)</span></div><div class="stat"><b>${soon.length}</b><span>скоро закончится</span></div><div class="stat"><b>${d.tasks.length}</b><span>задач на закупку</span></div><div class="stat"><b>${money(est)}</b><span>ориентировочно на закупку (по цене закупки)</span></div></div>
+    <h2 style="margin-top:14px">Задачи на закупку (${d.tasks.length})</h2>${d.tasks.length?`<div class="tgrid">${d.tasks.map(tkCard).join('')}</div><div class="row" style="justify-content:flex-start"><button class="btn sm ghost" onclick="taskForm(0,{cat:'buy'})">+ Задача на закупку</button></div>`:`<div class="empty">Задач на закупку нет.</div><div class="row" style="justify-content:flex-start"><button class="btn sm ghost" onclick="taskForm(0,{cat:'buy'})">+ Задача на закупку</button></div>`}
     <p class="note" style="margin:6px 0">Список строится по складу и продажам: запчасти по полю «Минимум», аксессуары по порогу ниже. «Рекомендуем» считается на месяц вперёд по продажам за последние 30 дней.</p>
     ${isOwner()?`<div class="row" style="justify-content:flex-start;align-items:center;gap:8px"><label style="margin:0">Аксессуары: «скоро закончится», когда осталось не больше</label><input type="number" min="0" style="width:70px" value="${state.set.accLow!=null?state.set.accLow:1}" onchange="buyAccLow(this.value)"> <span>шт.</span></div>`:`<p class="note" style="margin:2px 0">Аксессуары: «скоро закончится», когда осталось не больше ${state.set.accLow!=null?state.set.accLow:1} шт.</p>`}
     <h2 style="margin-top:14px">Нужно купить: уже нет в наличии (${need.length})</h2>${buyTable(d.out,'Всё есть в наличии.')}
     <h2 style="margin-top:14px">Скоро закончится: напомним (${soon.length})</h2>${buyTable(d.low,'Пока ничего не заканчивается.')}
-    <h2 style="margin-top:14px">Задачи на закупку (${d.tasks.length})</h2>${d.tasks.length?`<div class="tgrid">${d.tasks.map(tkCard).join('')}</div><div class="row" style="justify-content:flex-start"><button class="btn sm ghost" onclick="taskForm(0,{cat:'buy'})">+ Задача на закупку</button></div>`:`<div class="empty">Задач на закупку нет.</div><div class="row" style="justify-content:flex-start"><button class="btn sm ghost" onclick="taskForm(0,{cat:'buy'})">+ Задача на закупку</button></div>`}
     ${hid?`<div class="row" style="justify-content:flex-start"><button class="btn sm ghost" onclick="tkSet('showHidden',${!sh})">${sh?'Скрыть':'Показать'} позиции, которые не отслеживаются (${hid})</button></div>`:''}`;
 }
 function buyAccLow(v){if(!isOwner())return;state.set.accLow=Math.max(0,Math.round(+v||0));logAct(`Закупки: порог для аксессуаров ${state.set.accLow} шт.`);render()}
