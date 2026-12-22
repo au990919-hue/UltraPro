@@ -93,6 +93,11 @@ function addFail(key, limit, lockMs) {
   if (f.arr.length >= limit) { f.until = now + lockMs; f.arr = []; }
   fails.set(key, f);
 }
+
+/* ---------- ключ восстановления владельца ---------- */
+const RK_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function genRecoveryKey() { let k = ''; for (let i = 0; i < 16; i++) k += RK_ALPHA[crypto.randomInt(RK_ALPHA.length)]; return k.replace(/(.{4})(?=.)/g, '$1-'); }
+const normKey = k => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 function serverLog(act, kind, who, whoId) {
   if (!db.state) return;
   (db.state.log || (db.state.log = [])).unshift({id: db.counters.nid++, ts: Date.now(), who: who || 'Система', whoId: whoId || 0, act, kind: kind || 'warn'});
@@ -103,7 +108,7 @@ function serverLog(act, kind, who, whoId) {
 function view(u) {
   const s = db.state, out = {};
   ARR.forEach(k => out[k] = s[k] || []);
-  out.set = s.set || {}; out.pinSet = !!db.pin;
+  out.set = s.set || {}; out.pinSet = !!db.pin; out.recovSet = !!db.recov;
   if (u.role === OWNER) return out;
   out.log = [];
   out.priv = [];   // личные расходы владельца сотрудникам не отдаются
@@ -309,6 +314,29 @@ function handle(req, url, body, res) {
     save();
     return json(res, {token, uid:oid, rev:db.rev, state:view(u)});
   }
+  if (url === '/api/recovery/reset') {
+    if (!db.state) return json(res, {error:'setup'}, 409);
+    const w = Math.max(locked('rk:' + ip), locked('rk:all'));
+    if (w) return json(res, {error:'locked', wait:w}, 429);
+    const pw = body.password == null ? '' : String(body.password), pin = body.pin == null ? '' : String(body.pin);
+    if (!db.recov || !checkHash(db.recov, normKey(body.key))) {
+      addFail('rk:' + ip, 5, 900e3); addFail('rk:all', 12, 1800e3);
+      serverLog('Неверный ключ восстановления', 'warn', 'Не вошёл', 0);
+      return json(res, {error:'key'}, 401);
+    }
+    if (!pw && !pin) return json(res, {error:'Укажите новый пароль или новый код'}, 400);
+    if (pw && pw.length < 6) return json(res, {error:'Пароль: не короче 6 знаков'}, 400);
+    if (pin && !/^\d{4,8}$/.test(pin)) return json(res, {error:'Код: от 4 до 8 цифр'}, 400);
+    const owner = db.state.staff.find(m => m.role === OWNER);
+    if (!owner) return json(res, {error:'нет владельца'}, 409);
+    if (pw) { db.users[owner.id] = makeHash(pw); Object.keys(db.sessions).forEach(h => { if (db.sessions[h].uid === owner.id) delete db.sessions[h]; }); }
+    if (pin) db.pin = makeHash(pin);
+    const nk = genRecoveryKey(); db.recov = makeHash(normKey(nk));
+    fails.delete('rk:' + ip); fails.delete('rk:all');
+    serverLog('Доступ владельца восстановлен по ключу' + (pw ? ': новый пароль' : '') + (pin ? ': новый код доступа' : '') + '. Выдан новый ключ', 'warn', owner.name, owner.id);
+    save();
+    return json(res, {ok:true, newKey:nk});
+  }
   if (url === '/api/login') {
     if (!db.state) return json(res, {error:'setup'}, 409);
     const l = String(body.login || '').trim().toLowerCase(), pw = String(body.password || '');
@@ -351,6 +379,13 @@ function handle(req, url, body, res) {
       S.m.pinFails = (S.m.pinFails || 0) + 1;
       if (S.m.pinFails >= 5) { S.m.pinFails = 0; S.m.pinLock = Date.now() + 300e3; serverLog('Код доступа введён неверно 5 раз, ввод заблокирован на 5 минут', 'warn', u.name, u.id); }
       return json(res, {ok:false});
+    }
+    case '/api/recovery/new': {
+      if (u.role !== OWNER) return json(res, {error:'forbidden'}, 403);
+      if (db.pin && !(S.m.ovUntil > Date.now())) return json(res, {error:'pin'}, 403);   // сначала ввод кода доступа
+      const k = genRecoveryKey(); db.recov = makeHash(normKey(k)); db.rev++; save();
+      serverLog('Создан новый ключ восстановления', 'warn', u.name, u.id);
+      return json(res, {ok:true, key:k});
     }
     case '/api/pin/set': {
       if (u.role !== OWNER) return json(res, {error:'forbidden'}, 403);
