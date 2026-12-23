@@ -1338,10 +1338,10 @@ function phonesView(){
   const bal=balances({t:'Телефоны в наличии (по закупке)',v:stock.reduce((t,x)=>t+x.buy,0),n:`${stock.length} шт.`},{t:'Продано телефонов (всего)',v:sold.reduce((t,x)=>t+x.soldPrice,0),n:`${sold.length} шт.`});
   const per=sold.filter(x=>!hasDF(f)||inR(x.soldDate,f)).sort((a,b)=>b.soldDate.localeCompare(a.soldDate));
   const rev=per.reduce((t,x)=>t+x.soldPrice,0),prof=per.reduce((t,x)=>t+x.soldPrice-x.buy,0);
-  return bal+`<h2>Проданные <span class="cnt">${cntTxt(per.length,sold.length)}</span></h2>${dateBar('phones')}
+  return bal+`<h2>В наличии <span class="cnt">(${stock.length})</span></h2>${searchBox2c('phones','Поиск в наличии: модель, цвет, память или сумма','phones-stock')}<div id="res-phones">${phonesStockList()}</div>
+  <h2 style="margin-top:18px">Проданные <span class="cnt">${cntTxt(per.length,sold.length)}</span></h2>${dateBar('phones')}
   <div class="stats"><div class="stat"><b>${per.length}</b><span>продано за период (${dfLabel(f).toLowerCase()})</span></div><div class="stat"><b>${money(rev)}</b><span>выручка</span></div><div class="stat">${sign(prof)}<span>прибыль</span></div></div>
-  ${searchBox2c('soldph','Поиск среди проданных: модель, цвет, продавец или сумма','phones-sold')}<div id="res-soldph">${phonesSoldList()}</div>
-  <h2 style="margin-top:18px">В наличии <span class="cnt">(${stock.length})</span></h2>${searchBox2c('phones','Поиск в наличии: модель, цвет, память или сумма','phones-stock')}<div id="res-phones">${phonesStockList()}</div>`;
+  ${searchBox2c('soldph','Поиск среди проданных: модель, цвет, продавец или сумма','phones-sold')}<div id="res-soldph">${phonesSoldList()}</div>`;
 }
 const newPhone=()=>guard('phoneEdit',()=>phoneForm(0),'Добавление телефона');
 function editPhone(id){const x=state.phones.find(p=>p.id===id);guard('phoneEdit',()=>phoneForm(id),`Изменение телефона «${x.model}»`)}
@@ -1393,10 +1393,10 @@ function accView(){
   const bal=balances({t:'Аксессуары в наличии (по закупке)',v:val,n:`${state.acc.length} поз. · ${pcs} шт.`},{t:'Продано аксессуаров (всего)',v:sold,n:`продаж: ${state.accSales.length}`});
   const per=state.accSales.filter(z=>!hasDF(f)||inR(z.date,f)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
   const rev=per.reduce((t,z)=>t+z.qty*z.price,0),prof=per.reduce((t,z)=>t+z.qty*(z.price-z.buy),0);
-  return bal+`<h2>Проданные <span class="cnt">${cntTxt(per.length,state.accSales.length)}</span></h2>${dateBar('acc')}
+  return bal+`<h2>В наличии <span class="cnt">(${state.acc.length})</span></h2>${searchBox2c('acc','Поиск в наличии: название или сумма','acc-stock')}<div id="res-acc">${accStockList()}</div>
+  <h2 style="margin-top:18px">Проданные <span class="cnt">${cntTxt(per.length,state.accSales.length)}</span></h2>${dateBar('acc')}
   <div class="stats"><div class="stat"><b>${per.length}</b><span>продаж за период (${dfLabel(f).toLowerCase()})</span></div><div class="stat"><b>${money(rev)}</b><span>выручка</span></div><div class="stat">${sign(prof)}<span>прибыль</span></div></div>
-  ${searchBox2c('soldacc','Поиск среди проданных: название, продавец или сумма','acc-sold')}<div id="res-soldacc">${accSoldList()}</div>
-  <h2 style="margin-top:18px">В наличии <span class="cnt">(${state.acc.length})</span></h2>${searchBox2c('acc','Поиск в наличии: название или сумма','acc-stock')}<div id="res-acc">${accStockList()}</div>`;
+  ${searchBox2c('soldacc','Поиск среди проданных: название, продавец или сумма','acc-sold')}<div id="res-soldacc">${accSoldList()}</div>`;
 }
 function accForm(id){
   const a=id?state.acc.find(x=>x.id===id):{name:'',qty:1,buy:'',min:''};
@@ -2532,7 +2532,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.55';
+const BUILD='2026-11-10.56';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
