@@ -9,7 +9,7 @@ const DATA = process.env.DATA_FILE || path.join(DIR, 'data.json');
 const BACK = path.join(path.dirname(DATA), 'backups');
 const TRUST = process.env.TRUST_PROXY === '1';
 const OWNER = 'Владелец';
-const ARR = ['orders','parts','phones','acc','accSales','stockSales','cash','staff','contacts','suppliers','services','adjust','log','returns','writeoffs','cancellations','notes','slips','price','cnotes','sched','priv','tasks'];
+const ARR = ['orders','parts','phones','acc','accSales','stockSales','cash','staff','contacts','suppliers','services','adjust','log','returns','writeoffs','cancellations','notes','slips','price','cnotes','sched','priv','tasks','reminders','timers'];
 const FLOOR = {orders:'nextId', cash:'nextCash', staff:'nextStaff'};
 const SESSION_MS = 30 * 864e5, OV_MS = 300e3;
 const SCHEMA = 1;   // версия структуры данных
@@ -104,12 +104,17 @@ function serverLog(act, kind, who, whoId) {
   db.rev++; save();
 }
 
+/* ---------- напоминания и таймеры: aud = 'all' | 'me' | [id]; автор всегда получатель ---------- */
+const alIn = (r, id) => r.aud === 'all' || r.by === id || (Array.isArray(r.aud) && r.aud.includes(id));
+
 /* ---------- данные: что видит каждый ---------- */
 function view(u) {
   const s = db.state, out = {};
   ARR.forEach(k => out[k] = s[k] || []);
   out.set = s.set || {}; out.pinSet = !!db.pin; out.recovSet = !!db.recov;
   if (u.role === OWNER) return out;
+  out.reminders = (s.reminders || []).filter(r => alIn(r, u.id));   // напоминания и таймеры: только своим адресатам
+  out.timers = (s.timers || []).filter(r => alIn(r, u.id));
   out.log = [];
   out.priv = [];   // личные расходы владельца сотрудникам не отдаются
   out.notes = (s.notes || []).map(n => n.private ? {id:n.id, date:n.date, ts:n.ts, by:n.by, private:true, locked:true} : n);   // закрытые заметки сотрудникам не отдаются
@@ -145,6 +150,17 @@ function staffRule(u, S, o, cur) {
       if (cur.by === u.id || perm('tasks')) return true;
       if (!(cur.assignees || []).includes(u.id)) return false;                              // исполнитель меняет только ход работы
       return diffKeys(cur, v).every(k => ['status','check','notes','hist','target','doneTs','doneBy','ts','pinned','pinTs'].includes(k));
+    }
+    case 'reminders': case 'timers': {
+      if (isNew) {
+        o.v.by = u.id;
+        if (!(o.v.aud === 'all' || o.v.aud === 'me' || (Array.isArray(o.v.aud) && o.v.aud.every(x => typeof x === 'number')))) o.v.aud = 'all';
+        return true;
+      }
+      if (!cur || !alIn(cur, u.id)) return false;
+      if (o.op === 'del') return cur.by === u.id;
+      if (cur.by === u.id) { o.v.by = cur.by; return true; }
+      return diffKeys(cur, v).every(k => ['done','doneAt','doneBy','at','st','endAt','left','dur','pre'].includes(k));   // адресат отмечает, откладывает, останавливает; менять текст и адресатов может только автор
     }
     case 'price': return allow('pricelist');
     case 'cnotes':
