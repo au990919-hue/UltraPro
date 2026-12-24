@@ -220,7 +220,10 @@ function staffRule(u, S, o, cur) {
     case 'accSales': case 'stockSales':
       if (isNew) return true;
       return o.op === 'del' && allow('cancelSale');
-    case 'suppliers': return isNew || allow('supEdit');
+    case 'suppliers':
+      if (isNew) return true;
+      if (cur && diffKeys(cur, v).every(k => ['pinned','pinTs'].includes(k))) return true;   // закрепить в избранное может любой сотрудник
+      return allow('supEdit');
     case 'contacts': return allow('contacts');
     case 'writeoffs': return isNew || allow('cancelSale');
     case 'cancellations': return isNew || allow('cancelSale');
