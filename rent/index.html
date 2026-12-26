@@ -987,7 +987,7 @@ function render(){
   if(P==='orders'){a.innerHTML='<button class="btn" onclick="newOrder()">Новый заказ</button>';v.innerHTML=ordersView()}
   if(P==='clients')v.innerHTML=clientsView();
   if(P==='stock'){a.innerHTML='<button class="btn" onclick="sellPart()">Продажа</button> <button class="btn ghost" onclick="newPart()">Добавить запчасть</button> <button class="btn ghost" onclick="scanOpen()">📷 Сканер</button> <button class="btn ghost" onclick="labelsDlg(\'part\')">Ценники</button>';v.innerHTML=stockView()}
-  if(P==='sales'){a.innerHTML=state.salesTab==='phones'?'<button class="btn" onclick="newPhone()">Добавить телефон</button> <button class="btn ghost" onclick="scanOpen()">📷 Сканер</button>':state.salesTab==='slips'?'<button class="btn" onclick="openSlip(0)">Новый талон</button>':'<button class="btn" onclick="sellAcc(0)">Продать</button> <button class="btn ghost" onclick="newAcc()">Добавить аксессуар</button> <button class="btn ghost" onclick="scanOpen()">📷 Сканер</button> <button class="btn ghost" onclick="labelsDlg(\'acc\')">Ценники</button>';v.innerHTML=salesView()}
+  if(P==='sales'){a.innerHTML=state.salesTab==='phones'?'<button class="btn" onclick="newPhone()">Добавить телефон</button> <button class="btn ghost" onclick="scanOpen()">📷 Сканер</button> <button class="btn ghost" onclick="labelsDlg(\'phone\')">Ценники</button>':state.salesTab==='slips'?'<button class="btn" onclick="openSlip(0)">Новый талон</button>':'<button class="btn" onclick="sellAcc(0)">Продать</button> <button class="btn ghost" onclick="newAcc()">Добавить аксессуар</button> <button class="btn ghost" onclick="scanOpen()">📷 Сканер</button> <button class="btn ghost" onclick="labelsDlg(\'acc\')">Ценники</button>';v.innerHTML=salesView()}
   if(P==='suppliers'){a.innerHTML='<button class="btn" onclick="supForm(0)">Добавить поставщика</button>';v.innerHTML=supView()}
   if(P==='contacts'){a.innerHTML='<button class="btn" onclick="addContact()">Добавить контакт</button>';v.innerHTML=contactsView()}
   if(P==='log')v.innerHTML=logView();
@@ -1433,7 +1433,7 @@ const sign=n=>`<b class="${n>=0?'plus':'minus'}">${n<0?'−':''}${money(Math.abs
 function phonesStockList(){
   const all=state.phones.filter(x=>!x.sold),stock=all.filter(x=>matchS('phones',phoneSearchText(x),[listPrice(x),x.buy,x.min]));
   const head=state.qs.phones.trim()?`<p class="note">Найдено ${stock.length} из ${all.length}</p>`:'';
-  return head+(stock.length?`<div class="sbox" data-rows="10">`:'')+stock.map(x=>`<div class="item"><div class="ttl">${esc(phoneTitle(x))}</div><div class="note">Закуплен ${dtm(x.buyDate,x.buyTime)} · закупка <span class="nw">${money(x.buy)}</span> · цена <span class="nw">${money(listPrice(x))}</span> · макс. скидка <span class="nw">${money(maxDiscOf(x))}</span> · минимум <span class="nw">${money(x.min)}</span></div>${phoneExtra(x)}${x.comment?`<div class="note">Комментарий: ${esc(x.comment)}</div>`:''}<div class="btns"><button class="btn sm" onclick="sellPhone(${x.id})">Продать</button><button class="btn sm ghost" onclick="editPhone(${x.id})">Изменить</button><button class="btn sm ghost" onclick="askDelPhone(${x.id})">Удалить</button></div></div>`).join('')+(stock.length?'</div>':'')||`<div class="empty">${state.qs.phones.trim()?'Ничего не найдено.':'Телефонов в наличии нет.'}</div>`;
+  return head+(stock.length?`<div class="sbox" data-rows="10">`:'')+stock.map(x=>`<div class="item"><div class="ttl">${esc(phoneTitle(x))}</div><div class="note">Закуплен ${dtm(x.buyDate,x.buyTime)} · закупка <span class="nw">${money(x.buy)}</span> · цена <span class="nw">${money(listPrice(x))}</span> · макс. скидка <span class="nw">${money(maxDiscOf(x))}</span> · минимум <span class="nw">${money(x.min)}</span></div>${phoneExtra(x)}${x.comment?`<div class="note">Комментарий: ${esc(x.comment)}</div>`:''}<div class="btns"><button class="btn sm" onclick="sellPhone(${x.id})">Продать</button><button class="btn sm ghost" onclick="editPhone(${x.id})">Изменить</button><button class="btn sm ghost" onclick="phoneLabel(${x.id})">Ценник</button><button class="btn sm ghost" onclick="askDelPhone(${x.id})">Удалить</button></div></div>`).join('')+(stock.length?'</div>':'')||`<div class="empty">${state.qs.phones.trim()?'Ничего не найдено.':'Телефонов в наличии нет.'}</div>`;
 }
 function phonesSoldList(){
   const f=state.df.phones,per=state.phones.filter(x=>x.sold&&(!hasDF(f)||inR(x.soldDate,f))).sort((a,b)=>b.soldDate.localeCompare(a.soldDate));
@@ -2125,7 +2125,7 @@ function settingsView(){
   if(t==='staff')body=staffPanel()+servicesPanel();
   if(t==='src')body=srcPanel();
   if(t==='inst')body=instSetPanel();
-  if(t==='sec')body=pinPanel()+licPanel()+backupPanel()+installPanel()+`<div class="panel"><h2>О программе</h2><p style="margin:0"><b>${CREDIT}</b></p><p class="note" style="margin:4px 0 0">Версия ${BUILD}</p></div>`;
+  if(t==='sec')body=pinPanel()+tgrPanel()+licPanel()+backupPanel()+installPanel()+`<div class="panel"><h2>О программе</h2><p style="margin:0"><b>${CREDIT}</b></p><p class="note" style="margin:4px 0 0">Версия ${BUILD}</p></div>`;
   if(t==='company')body+=wizPanel()+iconStylePanel()+weatherPanel()+currencyPanel()+menuPanel()+alCfgHTML();
   return tabs+body;
 }
@@ -2645,7 +2645,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.77';
+const BUILD='2026-11-10.80';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
@@ -6472,45 +6472,126 @@ function rkPrompt(){
   $('dlg').innerHTML=`<h2>Создайте ключ восстановления</h2><p>Если вы забудете пароль владельца или код доступа, без ключа не получится войти в программу и в Настройки. Создайте ключ сейчас: это займёт минуту.</p><div class="row"><button class="btn ghost" onclick="$('dlg').close()">Позже</button><button class="btn" onclick="rkCreate()">Создать ключ</button></div>`;
   $('dlg').showModal();
 }
-function rkResetDlg(mode){
-  const pin=mode==='pin';
+const TGR={on:false,h:null};
+const tgrCfg=()=>{try{return JSON.parse(localStorage.getItem('up_tgrec')||'null')}catch(e){return null}};
+const tgrOk=()=>{const c=tgrCfg();return !SYNC.on&&!!(c&&c.token&&c.chat)};
+function rkTgMode(on){TGR.on=!!on;rkResetDlg(RK.mode||'login',true)}
+function rkResetDlg(mode,keep){
+  RK.mode=mode;if(!keep)TGR.on=false;
+  const pin=mode==='pin',tg=TGR.on&&tgrOk();
   $('dlg').innerHTML=`<h2>${pin?'Забыли код доступа?':'Восстановление доступа'}</h2>
-    <p class="note" style="margin-top:0">Введите ключ восстановления владельца, который вы записали. ${pin?'Затем задайте новый код доступа.':'Можно задать новый пароль владельца и/или новый код доступа.'}</p>
-    <label>Ключ восстановления</label><input id="rk-in" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
+    ${tgrOk()?`<div class="chips" style="margin:0 0 8px"><button class="chip ${tg?'':'on'}" onclick="rkTgMode(0)">По ключу восстановления</button><button class="chip ${tg?'on':''}" onclick="rkTgMode(1)">Код в Telegram</button></div>`:''}
+    ${tg?`<p class="note" style="margin-top:0">Мы отправим код в ваш Telegram через вашего бота. Введите его ниже. ${pin?'Затем задайте новый код доступа.':'Можно задать новый пароль владельца и/или новый код доступа.'}</p>
+      <div class="row" style="justify-content:flex-start"><button class="btn" id="tgr-send" onclick="tgrSend()">Отправить код в Telegram</button></div>
+      <label>Код из Telegram (6 цифр)</label><input id="rk-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">`
+    :`<p class="note" style="margin-top:0">Введите ключ восстановления владельца, который вы записали. ${pin?'Затем задайте новый код доступа.':'Можно задать новый пароль владельца и/или новый код доступа.'}</p>
+      <label>Ключ восстановления</label><input id="rk-in" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">`}
     ${pin?'':`<label>Новый пароль владельца (пусто = не менять)</label><input id="rk-pw" type="password" autocomplete="new-password"><label>Повторите пароль</label><input id="rk-pw2" type="password" autocomplete="new-password">`}
     <label>${pin?'Новый код доступа (4–8 цифр)':'Новый код доступа, 4–8 цифр (пусто = не менять)'}</label><input id="rk-pin" type="password" inputmode="numeric" autocomplete="off">
     <p id="rk-err" class="low"></p>
     <div class="row"><button class="btn ghost" onclick="$('dlg').close()">Отмена</button><button class="btn" onclick="rkReset('${mode}')">Восстановить</button></div>`;
   if(!$('dlg').open)$('dlg').showModal();
-  setTimeout(()=>{const e=$('rk-in');if(e)e.focus()},50);
+  setTimeout(()=>{const e=$(tg?'tgr-send':'rk-in');if(e)e.focus()},50);
+}
+async function tgrApi(method,params,cfg){
+  cfg=cfg||tgrCfg();if(!cfg||!cfg.token)throw new Error('Токен бота не задан');
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+  try{
+    const r=await fetch((window.UP_TG_API||'https://api.telegram.org')+'/bot'+cfg.token+'/'+method,{method:'POST',body:new URLSearchParams(params||{}),signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.description||('Telegram: '+r.status));
+    return j;
+  }catch(e){if(e.name==='AbortError'||e instanceof TypeError)throw new Error('Нет связи с Telegram: проверьте интернет');throw e}
+  finally{clearTimeout(to)}
+}
+async function tgrSend(){
+  const err=t=>{const e=$('rk-err');if(e){e.style.color='';e.textContent=t}},now=Date.now();
+  let hits=[];try{hits=JSON.parse(localStorage.getItem('up_tgr_h')||'[]').filter(t=>now-t<10*60e3)}catch(e){}
+  if(hits.length>=3){err('Слишком много запросов. Подождите 10 минут.');return}
+  const b=$('tgr-send');if(b)b.disabled=true;
+  try{
+    const code=String(100000+Math.floor(Math.random()*900000)),c=tgrCfg();
+    await tgrApi('sendMessage',{chat_id:c.chat,text:`${state.set.name||'Ultra&Pro'}: код восстановления доступа ${code}. Действует 10 минут. Если вы его не запрашивали, никому не говорите код.`});
+    TGR.h={hash:await sha256hex('tgr'+code),exp:now+10*60e3,tries:0};hits.push(now);localStorage.setItem('up_tgr_h',JSON.stringify(hits));
+    const e=$('rk-err');if(e){e.style.color='#1F9D57';e.textContent='Код отправлен в Telegram. Он действует 10 минут.'}
+    const ci=$('rk-code');if(ci)ci.focus();
+  }catch(e){err('Не удалось отправить: '+e.message)}
+  if(b)b.disabled=false;
+}
+async function tgrVerify(code){
+  const h=TGR.h;if(!h||h.exp<Date.now())return false;
+  if(++h.tries>5){TGR.h=null;return false}
+  if(await sha256hex('tgr'+code)!==h.hash)return false;
+  TGR.h=null;return true;
 }
 function rkPinForgot(){RK.cb=pinCb;RK.label=pinLabel;rkResetDlg('pin')}
 async function rkReset(mode){
-  const pinMode=mode==='pin',key=$('rk-in').value,pw=pinMode?'':$('rk-pw').value,pw2=pinMode?'':$('rk-pw2').value,pin=$('rk-pin').value,err=t=>{$('rk-err').textContent=t};
-  if(rkNorm(key).length!==16){err('Ключ состоит из 16 букв и цифр: XXXX-XXXX-XXXX-XXXX');return}
+  const pinMode=mode==='pin',tg=TGR.on&&tgrOk()&&!SYNC.on,key=tg?'':$('rk-in').value,code=tg?($('rk-code').value||'').trim():'',pw=pinMode?'':$('rk-pw').value,pw2=pinMode?'':$('rk-pw2').value,pin=$('rk-pin').value,err=t=>{$('rk-err').style.color='';$('rk-err').textContent=t};
+  if(tg){if(!/^\d{6}$/.test(code)){err('Код состоит из 6 цифр');return}}
+  else if(rkNorm(key).length!==16){err('Ключ состоит из 16 букв и цифр: XXXX-XXXX-XXXX-XXXX');return}
   if(pw||pw2){const min=SYNC.on?6:4;if(pw.length<min){err('Пароль: не короче '+min+' знаков');return}if(pw!==pw2){err('Пароли не совпадают');return}}
   if(pin&&!/^\d{4,8}$/.test(pin)){err('Код: от 4 до 8 цифр');return}
   if(!pw&&!pin){err(pinMode?'Введите новый код доступа':'Введите новый пароль или новый код доступа');return}
-  let nk;
+  let nk=null;
   if(SYNC.on){
     try{const r=await sapi('/api/recovery/reset',{key,password:pw,pin},true);nk=r.newKey}
     catch(e){err(e.status===429?`Слишком много попыток. Подождите ${(e.data&&e.data.wait)||15} мин.`:(e.status===401?'Неверный ключ':((e.data&&e.data.error)||'Не удалось восстановить')));return}
   }else{
     const w=rkLockLeft();if(w){err(`Слишком много попыток. Подождите ${w} мин.`);return}
-    const R=state.recov;
-    if(!R||await sha256hex(R.salt+rkNorm(key))!==R.hash){rkFail();if(state.me!=null)logAct('Неверный ключ восстановления','warn');err('Неверный ключ');return}
-    const o=state.staff.find(m=>m.role==='Владелец');
-    if(pw&&o)o.pass=pw;
-    if(pin)state.pin=pin;
-    nk=rkGen();const salt=rkGen();state.recov={salt,hash:await sha256hex(salt+rkNorm(nk)),ts:Date.now()};
-    localSave();
+    if(tg){
+      if(!await tgrVerify(code)){rkFail();if(state.me!=null)logAct('Неверный код из Telegram','warn');err('Неверный или просроченный код. Запросите новый.');return}
+      const o=state.staff.find(m=>m.role==='Владелец');
+      if(pw&&o)o.pass=pw;
+      if(pin)state.pin=pin;
+      logAct('Доступ восстановлен кодом из Telegram','warn');localSave();
+    }else{
+      const R=state.recov;
+      if(!R||await sha256hex(R.salt+rkNorm(key))!==R.hash){rkFail();if(state.me!=null)logAct('Неверный ключ восстановления','warn');err('Неверный ключ');return}
+      const o=state.staff.find(m=>m.role==='Владелец');
+      if(pw&&o)o.pass=pw;
+      if(pin)state.pin=pin;
+      nk=rkGen();const salt=rkGen();state.recov={salt,hash:await sha256hex(salt+rkNorm(nk)),ts:Date.now()};
+      localSave();
+    }
   }
   const login=(state.staff.find(m=>m.role==='Владелец')||{}).login||'';
-  rkShow(nk,()=>{
+  const done=()=>{
     if(pinMode){const cb=RK.cb,lb=RK.label;RK.cb=null;toast('Новый код доступа задан. Введите его.');setTimeout(()=>askPin(cb,lb),120)}
     else{toast('Данные для входа изменены');showLogin('Пароль изменён. Войдите с новым паролем.',login)}
-  });
+  };
+  if(nk)rkShow(nk,done);else{$('dlg').close();done()}
 }
+/* ---------- настройка Telegram для восстановления доступа ---------- */
+function tgrPanel(){
+  if(!isOwner())return '';
+  if(SYNC.on)return `<div class="panel"><h2>Восстановление через Telegram</h2><p class="note" style="margin:0">При работе через сервер доступ восстанавливается по ключу восстановления.</p></div>`;
+  const c=tgrCfg()||{};
+  return `<div class="panel" id="tgrPanel"><h2>Восстановление через Telegram</h2>
+    <p class="note" style="margin-top:0">Если забудете пароль владельца или код доступа, код придёт вам в Telegram от вашего бота. Настройка один раз:</p>
+    <ol class="note" style="margin:0 0 8px;padding-left:18px"><li>В Telegram откройте <b>@BotFather</b>, команда <b>/newbot</b>, придумайте имя и скопируйте <b>токен</b>.</li><li>Вставьте токен ниже, откройте своего бота и нажмите «Старт» (или напишите любое слово).</li><li>Нажмите «Найти мой Chat ID», «Сохранить» и «Отправить тест».</li></ol>
+    <label>Токен бота</label><input id="tgr-token" type="password" autocomplete="off" placeholder="${c.token?'сохранён: '+attr(c.token.slice(0,6))+'…, вставьте новый, чтобы заменить':'123456789:AA…'}">
+    <label>Ваш Chat ID</label><div style="display:flex;gap:6px"><input id="tgr-chat" inputmode="numeric" value="${attr(c.chat||'')}"><button class="btn sm ghost" type="button" onclick="tgrDetect()">Найти мой Chat ID</button></div>
+    <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn" onclick="tgrSaveForm()">Сохранить</button><button class="btn ghost" onclick="tgrTest()">Отправить тест</button>${c.token?'<button class="btn ghost" onclick="tgrOff()">Отключить</button>':''}</div>
+    <p class="note" id="tgr-msg" style="margin:8px 0 0">${c.token&&c.chat?'Настроено: на экране входа в окне «Забыли пароль?» появится вкладка «Код в Telegram».':''}</p>
+    <p class="note" style="margin:6px 0 0">Токен хранится только на этом устройстве и в копию данных не попадает: на другом устройстве настройте заново. Нужен интернет.</p></div>`;
+}
+function tgrRead(){const o=tgrCfg()||{},tk=($('tgr-token').value||'').trim();return {token:tk||o.token||'',chat:($('tgr-chat').value||'').trim()}}
+function tgrSaveForm(){const c=tgrRead();if(!c.token){toast('Вставьте токен бота',true);return}if(!c.chat){toast('Укажите Chat ID: нажмите «Найти мой Chat ID»',true);return}localStorage.setItem('up_tgrec',JSON.stringify(c));logAct('Настроено восстановление через Telegram','warn');toast('Сохранено');render()}
+async function tgrTest(){
+  const c=tgrRead();if(!c.token||!c.chat){toast('Сначала укажите токен и Chat ID',true);return}
+  try{await tgrApi('sendMessage',{chat_id:c.chat,text:(state.set.name||'Ultra&Pro')+': проверка связи. Если вы видите это сообщение, восстановление через Telegram настроено.'},c);toast('Тест отправлен: проверьте Telegram')}catch(e){toast(e.message,true)}
+}
+async function tgrDetect(){
+  const c=tgrRead();if(!c.token){toast('Сначала вставьте токен бота',true);return}
+  try{
+    const j=await tgrApi('getUpdates',{limit:20},c),chats=[];
+    (j.result||[]).forEach(u=>{const m=u.message||u.edited_message;if(m&&m.chat&&!chats.some(x=>x.id===String(m.chat.id)))chats.push({id:String(m.chat.id),name:[m.chat.first_name,m.chat.last_name,m.chat.username&&'@'+m.chat.username].filter(Boolean).join(' ')})});
+    if(!chats.length){toast('Не вижу сообщений боту: откройте бота, нажмите «Старт» и повторите',true);return}
+    if(chats.length===1){$('tgr-chat').value=chats[0].id;toast('Найден: '+(chats[0].name||chats[0].id))}
+    else $('tgr-msg').innerHTML='Выберите себя: '+chats.map(x=>`<button class="chip" onclick="$('tgr-chat').value='${x.id}'">${esc(x.name||x.id)}</button>`).join(' ');
+  }catch(e){toast(e.message,true)}
+}
+function tgrOff(){if(!confirm('Отключить восстановление через Telegram?'))return;localStorage.removeItem('up_tgrec');logAct('Отключено восстановление через Telegram','warn');render();toast('Отключено')}
 function recovPanel(){
   const has=recovHas(),ts=!SYNC.on&&state.recov&&state.recov.ts?` Создан ${dmy(isoOf(new Date(state.recov.ts)))}.`:'';
   return `<div class="panel"><h2>Ключ восстановления</h2><p class="note" style="margin-top:0">${has?'Ключ создан.'+ts+' Если забудете пароль владельца или код доступа, нажмите «Забыли пароль?» на экране входа или «Забыли код?» в окне ввода кода и введите ключ.':'Ключ ещё не создан. Без него забытый пароль владельца или код доступа восстановить нельзя.'}</p><div class="row"><button class="btn" onclick="rkCreate()">${has?'Создать новый ключ (старый перестанет работать)':'Создать ключ'}</button></div></div>`;
@@ -7448,7 +7529,7 @@ function licRender(){
       ${c.text||c.phone||c.telegram?`<div class="llcc">${c.text?`<div>${esc(c.text)}</div>`:''}${c.phone?`<div>Телефон: <b>${esc(c.phone)}</b></div>`:''}${c.telegram?`<div>Telegram: <b>${esc(c.telegram)}</b></div>`:''}</div>`:''}
       <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" onclick="licBeat(true)">Проверить оплату</button><button class="btn ghost" onclick="licBackup()">Скачать копию моих данных</button></div>
       <p class="note" style="margin-top:12px">Ваши данные не удалены и сохраняются на этом устройстве. После оплаты нажмите «Проверить оплату».</p>
-      <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Ввести другой ключ</summary><div style="display:flex;gap:6px;margin-top:6px"><input id="lk-key" placeholder="UP-XXXX-XXXX-XXXX" style="flex:1"><button class="btn sm" onclick="licChange('lk')">Подключить</button></div></details></div>`;
+      <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Ввести другой ключ</summary><div style="display:flex;gap:6px;margin-top:6px"><input id="lk-key" placeholder="UP-XXXX-XXXX-XXXX" style="flex:1"><button class="btn sm" onclick="licChange('lk')">Подключить</button></div></details>${RENT?'':'<p class="note" style="margin:10px 0 0"><a href="#" onclick="licOff();return false">Это моя собственная программа: отключить лицензию</a></p>'}</div>`;
     }
   }
   const bars=(e.bars||[]).concat(e.bar?[e.bar]:[]).filter(b=>!(b.key&&b.close&&licLS('up_licx')===b.key));
@@ -7458,6 +7539,13 @@ function licRender(){
 }
 function licClose(k){licLS('up_licx',k);licRender()}
 function licBackup(){try{exportLocal('license')}catch(e){toast('Не удалось скачать копию',true)}}
+function licOff(){
+  if(RENT)return;
+  if(!confirm('Отключить лицензию? Программа станет обычной, без связи с центром управления. Данные не пострадают.'))return;
+  LIC.st=null;licLS('up_lic',null);licLS('up_licst',null);licLS('up_licx',null);if(state.set)delete state.set.lic;
+  try{localSave()}catch(e){}
+  licRender();render();toast('Лицензия отключена');
+}
 async function licFromLock(){const ok=await licActivate($('lk-key').value,$('lk-srv').value);if(ok){licLS('up_licsrv',licCfg().srv);licRender()}}
 async function licChange(p){const key=$(p+'-key').value;const c=licCfg();if(await licActivate(key,c&&c.srv,false))licRender()}
 function licPanel(){
@@ -7469,7 +7557,7 @@ function licPanel(){
   return `<div class="panel" id="licPanel"><h2>Лицензия</h2>
     <div class="note" style="margin:0 0 8px">Состояние: <b>${stn}</b>${pc&&pc.paidUntil?` · оплачено до <b>${pc.paidUntil==='2099-12-31'?'без срока':dmy(pc.paidUntil)}</b>`:''}${pc&&pc.branch?` · филиал <b>${esc(pc.branch.name)}</b> (${esc(pc.branch.id)})`:''}${pc&&pc.tenant&&pc.tenant.name?` · компания <b>${esc(pc.tenant.name)}</b>`:''}</div>
     <div class="note" style="margin:0 0 8px">Ключ: <b>${esc(c.key.slice(0,7))}…${esc(c.key.slice(-4))}</b> · центр: ${esc(c.srv)} · последняя проверка: ${LIC.st&&LIC.st.at?dtm(isoOf(new Date(LIC.st.at)),new Date(LIC.st.at).toTimeString().slice(0,5)):'ещё не было'}</div>
-    <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="licBeat(true).then(()=>toast('Проверено'))">Проверить сейчас</button><button class="btn sm ghost" onclick="licPanelChange()">Заменить ключ</button></div></div>`;
+    <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="licBeat(true).then(()=>toast('Проверено'))">Проверить сейчас</button><button class="btn sm ghost" onclick="licPanelChange()">Заменить ключ</button>${RENT?'':'<button class="btn sm ghost" onclick="licOff()">Отключить лицензию</button>'}</div></div>`;
 }
 function licSettingsRefresh(){const p=$('licPanel');if(p&&state.page==='settings'&&state.setTab==='sec')p.outerHTML=licPanel()}
 async function licPanelActivate(){if(await licActivate($('lc-key').value,$('lc-srv').value))render()}
@@ -7844,7 +7932,12 @@ function bcGen(kind,id){
   const b=(BCPREF[kind]||'20')+String(id).padStart(9,'0').slice(-9);let s=0;[...b].forEach((ch,i)=>{s+=(+ch)*(i%2?3:1)});
   return b+String((10-s%10)%10);
 }
-const bcItems=kind=>kind==='part'?state.parts:state.acc;
+const bcItems=kind=>kind==='part'?state.parts:kind==='phone'?state.phones.filter(p=>!p.sold):state.acc;
+const bcName=(kind,it)=>kind==='phone'?phoneTitle(it):(it.name||'');
+const bcPrice=(kind,it)=>kind==='part'?(it.price||0):(typeof listPrice==='function'?listPrice(it):(it.price||0));
+const bcQty=(kind,it)=>kind==='phone'?1:(+it.qty||0);
+/* код для печати: у телефона это IMEI (если указан), иначе создаётся и сохраняется свой код */
+function bcCode(kind,it){return it.code||(kind==='phone'&&/^\d{14,15}$/.test(String(it.imei||''))?String(it.imei):null)||bcEnsure(kind,it)}
 function bcEnsure(kind,it){if(it.id==null)it.id=nid();if(!it.code)it.code=bcGen(kind,it.id);return it.code}
 function bcFill(inputId,kind,id){
   const it=id?(kind==='part'?state.parts[id]:state.acc.find(x=>x.id===id)):null,rid=it&&it.id!=null?it.id:nid();
@@ -7921,39 +8014,43 @@ const BCL={kind:'acc',sel:{},q:'',w:58,h:40,layout:'roll',name:true,price:true,s
 const BCSIZES=[[58,40],[58,30],[40,30],[30,20],[60,40],[50,30]];
 function labelsDlg(kind){
   if(kind)BCL.kind=kind;BCL.w=+state.set.plW||BCL.w;BCL.h=+state.set.plH||BCL.h;
-  const items=bcItems(BCL.kind),q=BCL.q.trim().toLowerCase();
-  const l=items.map((it,i)=>({it,i})).filter(x=>!q||String(x.it.name+' '+(x.it.code||'')).toLowerCase().includes(q));
+  const K=BCL.kind,items=bcItems(K),q=BCL.q.trim().toLowerCase();
+  const l=items.map((it,i)=>({it,i})).filter(x=>!q||String(bcName(K,x.it)+' '+(x.it.code||'')+' '+(x.it.imei||'')).toLowerCase().includes(q));
   const key=x=>x.it.id!=null?x.it.id:'i'+x.i;
+  const chip=(k,n)=>`<button class="chip ${K===k?'on':''}" onclick="BCL.kind='${k}';BCL.sel={};labelsDlg()">${n}</button>`;
   $('dlg').innerHTML=`<h2>Печать ценников</h2>
-    <div class="chips"><button class="chip ${BCL.kind==='acc'?'on':''}" onclick="BCL.kind='acc';BCL.sel={};labelsDlg()">Аксессуары</button><button class="chip ${BCL.kind==='part'?'on':''}" onclick="BCL.kind='part';BCL.sel={};labelsDlg()">Запчасти</button></div>
-    <div class="search" style="margin:6px 0">${SEARCH_ICON}<input id="bcl-q" type="search" placeholder="Поиск по названию или коду" value="${attr(BCL.q)}" oninput="BCL.q=this.value;labelsDlg();setTimeout(()=>{const e=$('bcl-q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},0)" autocomplete="off"></div>
-    <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap"><button class="btn sm ghost" onclick="bcSelAll(1)">Выбрать всё в списке</button><button class="btn sm ghost" onclick="bcSelAll(0)">Снять выбор</button><button class="btn sm ghost" onclick="bcSelStock()">Копий по остатку</button></div>
-    <div class="bcl" style="max-height:34vh;overflow:auto;margin:6px 0">${l.slice(0,300).map(x=>{const k=key(x),c=BCL.sel[k]||0;return `<div class="bclrow"><label class="chk" style="flex:1;margin:0"><input type="checkbox" ${c?'checked':''} onchange="bcSel('${k}',this.checked)"> ${esc(x.it.name)} <span class="note">· ${x.it.qty} шт. · ${money(listPrice?listPrice(x.it):(x.it.price||0))}${x.it.code?' · '+esc(x.it.code):''}</span></label><input type="number" min="1" max="500" value="${c||1}" style="width:62px" ${c?'':'disabled'} onchange="bcCopies('${k}',this.value)"></div>`}).join('')||'<div class="empty">Ничего не найдено</div>'}</div>
+    <div class="chips">${chip('acc','Аксессуары')}${chip('part','Запчасти')}${chip('phone','Телефоны')}</div>
+    <div class="search" style="margin:6px 0">${SEARCH_ICON}<input id="bcl-q" type="search" placeholder="Поиск по названию, коду${K==='phone'?' или IMEI':''}" value="${attr(BCL.q)}" oninput="BCL.q=this.value;labelsDlg();setTimeout(()=>{const e=$('bcl-q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},0)" autocomplete="off"></div>
+    <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap"><button class="btn sm ghost" onclick="bcSelAll(1)">Выбрать всё в списке</button><button class="btn sm ghost" onclick="bcSelAll(0)">Снять выбор</button>${K==='phone'?'':'<button class="btn sm ghost" onclick="bcSelStock()">Копий по остатку</button>'}</div>
+    <div class="bcl" style="max-height:34vh;overflow:auto;margin:6px 0">${l.slice(0,300).map(x=>{const k=key(x),c=BCL.sel[k]||0,it=x.it;return `<div class="bclrow"><label class="chk" style="flex:1;margin:0"><input type="checkbox" ${c?'checked':''} onchange="bcSel('${k}',this.checked)"> ${esc(bcName(K,it))} <span class="note">· ${K==='phone'?(it.imei?'IMEI '+esc(it.imei):'без IMEI'):bcQty(K,it)+' шт.'} · ${money(bcPrice(K,it))}${it.code?' · '+esc(it.code):''}</span></label><input type="number" min="1" max="500" value="${c||1}" style="width:62px" ${c?'':'disabled'} onchange="bcCopies('${k}',this.value)"></div>`}).join('')||'<div class="empty">Ничего не найдено</div>'}</div>
     <div class="two"><div><label>Размер этикетки, мм</label><select id="bcl-size" onchange="bcSize(this.value)">${BCSIZES.map(([w,h])=>`<option value="${w}x${h}" ${BCL.w===w&&BCL.h===h?'selected':''}>${w} × ${h}</option>`).join('')}</select></div><div><label>Печать</label><select id="bcl-layout" onchange="BCL.layout=this.value"><option value="roll" ${BCL.layout==='roll'?'selected':''}>Рулон: по одной этикетке</option><option value="a4" ${BCL.layout==='a4'?'selected':''}>Лист A4: сеткой</option></select></div></div>
     <div class="row" style="justify-content:flex-start;gap:14px;flex-wrap:wrap"><label class="chk" style="margin:0"><input type="checkbox" ${BCL.name?'checked':''} onchange="BCL.name=this.checked"> Название</label><label class="chk" style="margin:0"><input type="checkbox" ${BCL.price?'checked':''} onchange="BCL.price=this.checked"> Цена</label><label class="chk" style="margin:0"><input type="checkbox" ${BCL.shop?'checked':''} onchange="BCL.shop=this.checked"> Название магазина</label></div>
-    <p class="note">У товаров без штрихкода код будет создан автоматически и сохранён.</p>
+    <p class="note">${K==='phone'?'У телефона штрихкод это IMEI (если указан); без IMEI код создаётся автоматически и сохраняется. Показаны только телефоны в наличии.':'У товаров без штрихкода код будет создан автоматически и сохранён.'}</p>
     <div class="row"><button class="btn ghost" onclick="$('dlg').close()">Закрыть</button><button class="btn" onclick="bcPreview()">Показать и печатать</button></div>`;
   if(!$('dlg').open)$('dlg').showModal();
 }
 const bcKey=(kind,it,i)=>it.id!=null?it.id:'i'+i;
 function bcSel(k,on){BCL.sel[k]=on?(BCL.sel[k]||1):0;labelsDlg();const e=$('bcl-q');if(e&&BCL.q){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
 function bcCopies(k,v){BCL.sel[k]=Math.max(1,Math.min(500,+v||1))}
-function bcSelAll(on){bcItems(BCL.kind).forEach((it,i)=>{const q=BCL.q.trim().toLowerCase();if(!q||String(it.name+' '+(it.code||'')).toLowerCase().includes(q))BCL.sel[bcKey(BCL.kind,it,i)]=on?(BCL.sel[bcKey(BCL.kind,it,i)]||1):0});labelsDlg()}
-function bcSelStock(){bcItems(BCL.kind).forEach((it,i)=>{const k=bcKey(BCL.kind,it,i);if(BCL.sel[k])BCL.sel[k]=Math.max(1,Math.min(500,+it.qty||1))});labelsDlg()}
+function bcSelAll(on){bcItems(BCL.kind).forEach((it,i)=>{const q=BCL.q.trim().toLowerCase();if(!q||String(bcName(BCL.kind,it)+' '+(it.code||'')+' '+(it.imei||'')).toLowerCase().includes(q))BCL.sel[bcKey(BCL.kind,it,i)]=on?(BCL.sel[bcKey(BCL.kind,it,i)]||1):0});labelsDlg()}
+function bcSelStock(){bcItems(BCL.kind).forEach((it,i)=>{const k=bcKey(BCL.kind,it,i);if(BCL.sel[k])BCL.sel[k]=Math.max(1,Math.min(500,bcQty(BCL.kind,it)||1))});labelsDlg()}
 function bcSize(v){const [w,h]=v.split('x').map(Number);BCL.w=w;BCL.h=h;state.set.plW=w;state.set.plH=h}
 function bcLabelHTML(it,kind){
   const W=BCL.w,H=BCL.h,fn=Math.max(2.4,Math.min(4.2,H*0.1)),fp=Math.max(4,Math.min(8,H*0.19)),fd=Math.max(2.2,H*0.07),bh=Math.max(6,H*0.3);
-  const pr=kind==='part'?(it.price||0):(listPrice?listPrice(it):(it.price||0));
-  return `<div class="lb" style="width:${W}mm;height:${H}mm">${BCL.shop?`<div class="lb-s" style="font-size:${fd}mm">${esc(state.set.name||'')}</div>`:''}${BCL.name?`<div class="lb-n" style="font-size:${fn}mm">${esc(it.name)}</div>`:''}${BCL.price&&pr?`<div class="lb-p" style="font-size:${fp}mm">${money(pr)}</div>`:''}<div class="lb-c" style="height:${bh}mm">${bcSvg(it.code,40)}</div><div class="lb-d" style="font-size:${fd}mm">${esc(it.code)}</div></div>`;
+  const pr=bcPrice(kind,it),code=bcCode(kind,it),nm=bcName(kind,it),prT=pr?money(pr):'';
+  const fpF=prT?Math.max(3,Math.min(fp,(W-3)/(prT.length*0.62))):fp,fnF=Math.max(2.2,Math.min(fn,(W-3)/(Math.max(10,nm.length/2)*0.56)));   /* шрифты подгоняются под ширину: цена в одну строку, название в две */
+  return `<div class="lb" style="width:${W}mm;height:${H}mm">${BCL.shop?`<div class="lb-s" style="font-size:${fd}mm">${esc(state.set.name||'')}</div>`:''}${BCL.name?`<div class="lb-n" style="font-size:${fnF}mm">${esc(nm)}</div>`:''}${BCL.price&&pr?`<div class="lb-p" style="font-size:${fpF}mm;white-space:nowrap">${prT}</div>`:''}<div class="lb-c" style="height:${bh}mm">${bcSvg(code,40)}</div><div class="lb-d" style="font-size:${fd}mm">${esc(code)}</div></div>`;
 }
 function bcPreview(){
-  const list=[];bcItems(BCL.kind).forEach((it,i)=>{const n=BCL.sel[bcKey(BCL.kind,it,i)]||0;if(n>0){bcEnsure(BCL.kind,it);for(let k=0;k<n;k++)list.push(it)}});
+  const list=[];bcItems(BCL.kind).forEach((it,i)=>{const n=BCL.sel[bcKey(BCL.kind,it,i)]||0;if(n>0){bcCode(BCL.kind,it);for(let k=0;k<n;k++)list.push(it)}});
   if(!list.length){toast('Отметьте товары для печати');return}
   state.set.plW=BCL.w;state.set.plH=BCL.h;
   $('dlg').close();
   $('paperWrap').innerHTML=`<div class="ptool"><button class="btn ghost" onclick="closePaper()">Закрыть</button><button class="btn" onclick="bcPrint()">Печать (${list.length} шт.)</button></div><div id="sheetBox"><div class="lbls ${BCL.layout}">${list.map(it=>bcLabelHTML(it,BCL.kind)).join('')}</div></div><p class="lockmsg" style="margin-top:10px">Размер этикетки ${BCL.w}×${BCL.h} мм. В диалоге печати выберите принтер этикеток и масштаб 100%.</p>`;
   $('paperWrap').classList.add('open');
 }
+/* быстрый ценник одного телефона: кнопка «Ценник» в карточке */
+function phoneLabel(id){BCL.kind='phone';BCL.sel={};BCL.sel[id]=1;bcPreview()}
 function bcPrint(){
   const W=BCL.w,H=BCL.h;let st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}
   st.textContent=BCL.layout==='a4'?`@page{size:A4;margin:6mm}`:`@page{size:${W}mm ${H}mm;margin:0}`;
