@@ -2125,7 +2125,7 @@ function settingsView(){
   if(t==='staff')body=staffPanel()+servicesPanel();
   if(t==='src')body=srcPanel();
   if(t==='inst')body=instSetPanel();
-  if(t==='sec')body=pinPanel()+licPanel()+backupPanel()+installPanel()+`<div class="panel"><h2>О программе</h2><p style="margin:0"><b>${CREDIT}</b></p><p class="note" style="margin:4px 0 0">Версия ${BUILD}</p></div>`;
+  if(t==='sec')body=pinPanel()+tgrPanel()+licPanel()+backupPanel()+installPanel()+`<div class="panel"><h2>О программе</h2><p style="margin:0"><b>${CREDIT}</b></p><p class="note" style="margin:4px 0 0">Версия ${BUILD}</p></div>`;
   if(t==='company')body+=wizPanel()+iconStylePanel()+weatherPanel()+currencyPanel()+menuPanel()+alCfgHTML();
   return tabs+body;
 }
@@ -2645,7 +2645,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.78';
+const BUILD='2026-11-10.79';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
@@ -6472,45 +6472,126 @@ function rkPrompt(){
   $('dlg').innerHTML=`<h2>Создайте ключ восстановления</h2><p>Если вы забудете пароль владельца или код доступа, без ключа не получится войти в программу и в Настройки. Создайте ключ сейчас: это займёт минуту.</p><div class="row"><button class="btn ghost" onclick="$('dlg').close()">Позже</button><button class="btn" onclick="rkCreate()">Создать ключ</button></div>`;
   $('dlg').showModal();
 }
-function rkResetDlg(mode){
-  const pin=mode==='pin';
+const TGR={on:false,h:null};
+const tgrCfg=()=>{try{return JSON.parse(localStorage.getItem('up_tgrec')||'null')}catch(e){return null}};
+const tgrOk=()=>{const c=tgrCfg();return !SYNC.on&&!!(c&&c.token&&c.chat)};
+function rkTgMode(on){TGR.on=!!on;rkResetDlg(RK.mode||'login',true)}
+function rkResetDlg(mode,keep){
+  RK.mode=mode;if(!keep)TGR.on=false;
+  const pin=mode==='pin',tg=TGR.on&&tgrOk();
   $('dlg').innerHTML=`<h2>${pin?'Забыли код доступа?':'Восстановление доступа'}</h2>
-    <p class="note" style="margin-top:0">Введите ключ восстановления владельца, который вы записали. ${pin?'Затем задайте новый код доступа.':'Можно задать новый пароль владельца и/или новый код доступа.'}</p>
-    <label>Ключ восстановления</label><input id="rk-in" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
+    ${tgrOk()?`<div class="chips" style="margin:0 0 8px"><button class="chip ${tg?'':'on'}" onclick="rkTgMode(0)">По ключу восстановления</button><button class="chip ${tg?'on':''}" onclick="rkTgMode(1)">Код в Telegram</button></div>`:''}
+    ${tg?`<p class="note" style="margin-top:0">Мы отправим код в ваш Telegram через вашего бота. Введите его ниже. ${pin?'Затем задайте новый код доступа.':'Можно задать новый пароль владельца и/или новый код доступа.'}</p>
+      <div class="row" style="justify-content:flex-start"><button class="btn" id="tgr-send" onclick="tgrSend()">Отправить код в Telegram</button></div>
+      <label>Код из Telegram (6 цифр)</label><input id="rk-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">`
+    :`<p class="note" style="margin-top:0">Введите ключ восстановления владельца, который вы записали. ${pin?'Затем задайте новый код доступа.':'Можно задать новый пароль владельца и/или новый код доступа.'}</p>
+      <label>Ключ восстановления</label><input id="rk-in" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">`}
     ${pin?'':`<label>Новый пароль владельца (пусто = не менять)</label><input id="rk-pw" type="password" autocomplete="new-password"><label>Повторите пароль</label><input id="rk-pw2" type="password" autocomplete="new-password">`}
     <label>${pin?'Новый код доступа (4–8 цифр)':'Новый код доступа, 4–8 цифр (пусто = не менять)'}</label><input id="rk-pin" type="password" inputmode="numeric" autocomplete="off">
     <p id="rk-err" class="low"></p>
     <div class="row"><button class="btn ghost" onclick="$('dlg').close()">Отмена</button><button class="btn" onclick="rkReset('${mode}')">Восстановить</button></div>`;
   if(!$('dlg').open)$('dlg').showModal();
-  setTimeout(()=>{const e=$('rk-in');if(e)e.focus()},50);
+  setTimeout(()=>{const e=$(tg?'tgr-send':'rk-in');if(e)e.focus()},50);
+}
+async function tgrApi(method,params,cfg){
+  cfg=cfg||tgrCfg();if(!cfg||!cfg.token)throw new Error('Токен бота не задан');
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+  try{
+    const r=await fetch((window.UP_TG_API||'https://api.telegram.org')+'/bot'+cfg.token+'/'+method,{method:'POST',body:new URLSearchParams(params||{}),signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.description||('Telegram: '+r.status));
+    return j;
+  }catch(e){if(e.name==='AbortError'||e instanceof TypeError)throw new Error('Нет связи с Telegram: проверьте интернет');throw e}
+  finally{clearTimeout(to)}
+}
+async function tgrSend(){
+  const err=t=>{const e=$('rk-err');if(e){e.style.color='';e.textContent=t}},now=Date.now();
+  let hits=[];try{hits=JSON.parse(localStorage.getItem('up_tgr_h')||'[]').filter(t=>now-t<10*60e3)}catch(e){}
+  if(hits.length>=3){err('Слишком много запросов. Подождите 10 минут.');return}
+  const b=$('tgr-send');if(b)b.disabled=true;
+  try{
+    const code=String(100000+Math.floor(Math.random()*900000)),c=tgrCfg();
+    await tgrApi('sendMessage',{chat_id:c.chat,text:`${state.set.name||'Ultra&Pro'}: код восстановления доступа ${code}. Действует 10 минут. Если вы его не запрашивали, никому не говорите код.`});
+    TGR.h={hash:await sha256hex('tgr'+code),exp:now+10*60e3,tries:0};hits.push(now);localStorage.setItem('up_tgr_h',JSON.stringify(hits));
+    const e=$('rk-err');if(e){e.style.color='#1F9D57';e.textContent='Код отправлен в Telegram. Он действует 10 минут.'}
+    const ci=$('rk-code');if(ci)ci.focus();
+  }catch(e){err('Не удалось отправить: '+e.message)}
+  if(b)b.disabled=false;
+}
+async function tgrVerify(code){
+  const h=TGR.h;if(!h||h.exp<Date.now())return false;
+  if(++h.tries>5){TGR.h=null;return false}
+  if(await sha256hex('tgr'+code)!==h.hash)return false;
+  TGR.h=null;return true;
 }
 function rkPinForgot(){RK.cb=pinCb;RK.label=pinLabel;rkResetDlg('pin')}
 async function rkReset(mode){
-  const pinMode=mode==='pin',key=$('rk-in').value,pw=pinMode?'':$('rk-pw').value,pw2=pinMode?'':$('rk-pw2').value,pin=$('rk-pin').value,err=t=>{$('rk-err').textContent=t};
-  if(rkNorm(key).length!==16){err('Ключ состоит из 16 букв и цифр: XXXX-XXXX-XXXX-XXXX');return}
+  const pinMode=mode==='pin',tg=TGR.on&&tgrOk()&&!SYNC.on,key=tg?'':$('rk-in').value,code=tg?($('rk-code').value||'').trim():'',pw=pinMode?'':$('rk-pw').value,pw2=pinMode?'':$('rk-pw2').value,pin=$('rk-pin').value,err=t=>{$('rk-err').style.color='';$('rk-err').textContent=t};
+  if(tg){if(!/^\d{6}$/.test(code)){err('Код состоит из 6 цифр');return}}
+  else if(rkNorm(key).length!==16){err('Ключ состоит из 16 букв и цифр: XXXX-XXXX-XXXX-XXXX');return}
   if(pw||pw2){const min=SYNC.on?6:4;if(pw.length<min){err('Пароль: не короче '+min+' знаков');return}if(pw!==pw2){err('Пароли не совпадают');return}}
   if(pin&&!/^\d{4,8}$/.test(pin)){err('Код: от 4 до 8 цифр');return}
   if(!pw&&!pin){err(pinMode?'Введите новый код доступа':'Введите новый пароль или новый код доступа');return}
-  let nk;
+  let nk=null;
   if(SYNC.on){
     try{const r=await sapi('/api/recovery/reset',{key,password:pw,pin},true);nk=r.newKey}
     catch(e){err(e.status===429?`Слишком много попыток. Подождите ${(e.data&&e.data.wait)||15} мин.`:(e.status===401?'Неверный ключ':((e.data&&e.data.error)||'Не удалось восстановить')));return}
   }else{
     const w=rkLockLeft();if(w){err(`Слишком много попыток. Подождите ${w} мин.`);return}
-    const R=state.recov;
-    if(!R||await sha256hex(R.salt+rkNorm(key))!==R.hash){rkFail();if(state.me!=null)logAct('Неверный ключ восстановления','warn');err('Неверный ключ');return}
-    const o=state.staff.find(m=>m.role==='Владелец');
-    if(pw&&o)o.pass=pw;
-    if(pin)state.pin=pin;
-    nk=rkGen();const salt=rkGen();state.recov={salt,hash:await sha256hex(salt+rkNorm(nk)),ts:Date.now()};
-    localSave();
+    if(tg){
+      if(!await tgrVerify(code)){rkFail();if(state.me!=null)logAct('Неверный код из Telegram','warn');err('Неверный или просроченный код. Запросите новый.');return}
+      const o=state.staff.find(m=>m.role==='Владелец');
+      if(pw&&o)o.pass=pw;
+      if(pin)state.pin=pin;
+      logAct('Доступ восстановлен кодом из Telegram','warn');localSave();
+    }else{
+      const R=state.recov;
+      if(!R||await sha256hex(R.salt+rkNorm(key))!==R.hash){rkFail();if(state.me!=null)logAct('Неверный ключ восстановления','warn');err('Неверный ключ');return}
+      const o=state.staff.find(m=>m.role==='Владелец');
+      if(pw&&o)o.pass=pw;
+      if(pin)state.pin=pin;
+      nk=rkGen();const salt=rkGen();state.recov={salt,hash:await sha256hex(salt+rkNorm(nk)),ts:Date.now()};
+      localSave();
+    }
   }
   const login=(state.staff.find(m=>m.role==='Владелец')||{}).login||'';
-  rkShow(nk,()=>{
+  const done=()=>{
     if(pinMode){const cb=RK.cb,lb=RK.label;RK.cb=null;toast('Новый код доступа задан. Введите его.');setTimeout(()=>askPin(cb,lb),120)}
     else{toast('Данные для входа изменены');showLogin('Пароль изменён. Войдите с новым паролем.',login)}
-  });
+  };
+  if(nk)rkShow(nk,done);else{$('dlg').close();done()}
 }
+/* ---------- настройка Telegram для восстановления доступа ---------- */
+function tgrPanel(){
+  if(!isOwner())return '';
+  if(SYNC.on)return `<div class="panel"><h2>Восстановление через Telegram</h2><p class="note" style="margin:0">При работе через сервер доступ восстанавливается по ключу восстановления.</p></div>`;
+  const c=tgrCfg()||{};
+  return `<div class="panel" id="tgrPanel"><h2>Восстановление через Telegram</h2>
+    <p class="note" style="margin-top:0">Если забудете пароль владельца или код доступа, код придёт вам в Telegram от вашего бота. Настройка один раз:</p>
+    <ol class="note" style="margin:0 0 8px;padding-left:18px"><li>В Telegram откройте <b>@BotFather</b>, команда <b>/newbot</b>, придумайте имя и скопируйте <b>токен</b>.</li><li>Вставьте токен ниже, откройте своего бота и нажмите «Старт» (или напишите любое слово).</li><li>Нажмите «Найти мой Chat ID», «Сохранить» и «Отправить тест».</li></ol>
+    <label>Токен бота</label><input id="tgr-token" type="password" autocomplete="off" placeholder="${c.token?'сохранён: '+attr(c.token.slice(0,6))+'…, вставьте новый, чтобы заменить':'123456789:AA…'}">
+    <label>Ваш Chat ID</label><div style="display:flex;gap:6px"><input id="tgr-chat" inputmode="numeric" value="${attr(c.chat||'')}"><button class="btn sm ghost" type="button" onclick="tgrDetect()">Найти мой Chat ID</button></div>
+    <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn" onclick="tgrSaveForm()">Сохранить</button><button class="btn ghost" onclick="tgrTest()">Отправить тест</button>${c.token?'<button class="btn ghost" onclick="tgrOff()">Отключить</button>':''}</div>
+    <p class="note" id="tgr-msg" style="margin:8px 0 0">${c.token&&c.chat?'Настроено: на экране входа в окне «Забыли пароль?» появится вкладка «Код в Telegram».':''}</p>
+    <p class="note" style="margin:6px 0 0">Токен хранится только на этом устройстве и в копию данных не попадает: на другом устройстве настройте заново. Нужен интернет.</p></div>`;
+}
+function tgrRead(){const o=tgrCfg()||{},tk=($('tgr-token').value||'').trim();return {token:tk||o.token||'',chat:($('tgr-chat').value||'').trim()}}
+function tgrSaveForm(){const c=tgrRead();if(!c.token){toast('Вставьте токен бота',true);return}if(!c.chat){toast('Укажите Chat ID: нажмите «Найти мой Chat ID»',true);return}localStorage.setItem('up_tgrec',JSON.stringify(c));logAct('Настроено восстановление через Telegram','warn');toast('Сохранено');render()}
+async function tgrTest(){
+  const c=tgrRead();if(!c.token||!c.chat){toast('Сначала укажите токен и Chat ID',true);return}
+  try{await tgrApi('sendMessage',{chat_id:c.chat,text:(state.set.name||'Ultra&Pro')+': проверка связи. Если вы видите это сообщение, восстановление через Telegram настроено.'},c);toast('Тест отправлен: проверьте Telegram')}catch(e){toast(e.message,true)}
+}
+async function tgrDetect(){
+  const c=tgrRead();if(!c.token){toast('Сначала вставьте токен бота',true);return}
+  try{
+    const j=await tgrApi('getUpdates',{limit:20},c),chats=[];
+    (j.result||[]).forEach(u=>{const m=u.message||u.edited_message;if(m&&m.chat&&!chats.some(x=>x.id===String(m.chat.id)))chats.push({id:String(m.chat.id),name:[m.chat.first_name,m.chat.last_name,m.chat.username&&'@'+m.chat.username].filter(Boolean).join(' ')})});
+    if(!chats.length){toast('Не вижу сообщений боту: откройте бота, нажмите «Старт» и повторите',true);return}
+    if(chats.length===1){$('tgr-chat').value=chats[0].id;toast('Найден: '+(chats[0].name||chats[0].id))}
+    else $('tgr-msg').innerHTML='Выберите себя: '+chats.map(x=>`<button class="chip" onclick="$('tgr-chat').value='${x.id}'">${esc(x.name||x.id)}</button>`).join(' ');
+  }catch(e){toast(e.message,true)}
+}
+function tgrOff(){if(!confirm('Отключить восстановление через Telegram?'))return;localStorage.removeItem('up_tgrec');logAct('Отключено восстановление через Telegram','warn');render();toast('Отключено')}
 function recovPanel(){
   const has=recovHas(),ts=!SYNC.on&&state.recov&&state.recov.ts?` Создан ${dmy(isoOf(new Date(state.recov.ts)))}.`:'';
   return `<div class="panel"><h2>Ключ восстановления</h2><p class="note" style="margin-top:0">${has?'Ключ создан.'+ts+' Если забудете пароль владельца или код доступа, нажмите «Забыли пароль?» на экране входа или «Забыли код?» в окне ввода кода и введите ключ.':'Ключ ещё не создан. Без него забытый пароль владельца или код доступа восстановить нельзя.'}</p><div class="row"><button class="btn" onclick="rkCreate()">${has?'Создать новый ключ (старый перестанет работать)':'Создать ключ'}</button></div></div>`;
