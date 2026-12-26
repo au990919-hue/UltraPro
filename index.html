@@ -2645,7 +2645,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.77';
+const BUILD='2026-11-10.78';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
@@ -7448,7 +7448,7 @@ function licRender(){
       ${c.text||c.phone||c.telegram?`<div class="llcc">${c.text?`<div>${esc(c.text)}</div>`:''}${c.phone?`<div>Телефон: <b>${esc(c.phone)}</b></div>`:''}${c.telegram?`<div>Telegram: <b>${esc(c.telegram)}</b></div>`:''}</div>`:''}
       <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" onclick="licBeat(true)">Проверить оплату</button><button class="btn ghost" onclick="licBackup()">Скачать копию моих данных</button></div>
       <p class="note" style="margin-top:12px">Ваши данные не удалены и сохраняются на этом устройстве. После оплаты нажмите «Проверить оплату».</p>
-      <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Ввести другой ключ</summary><div style="display:flex;gap:6px;margin-top:6px"><input id="lk-key" placeholder="UP-XXXX-XXXX-XXXX" style="flex:1"><button class="btn sm" onclick="licChange('lk')">Подключить</button></div></details></div>`;
+      <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Ввести другой ключ</summary><div style="display:flex;gap:6px;margin-top:6px"><input id="lk-key" placeholder="UP-XXXX-XXXX-XXXX" style="flex:1"><button class="btn sm" onclick="licChange('lk')">Подключить</button></div></details>${RENT?'':'<p class="note" style="margin:10px 0 0"><a href="#" onclick="licOff();return false">Это моя собственная программа: отключить лицензию</a></p>'}</div>`;
     }
   }
   const bars=(e.bars||[]).concat(e.bar?[e.bar]:[]).filter(b=>!(b.key&&b.close&&licLS('up_licx')===b.key));
@@ -7458,6 +7458,13 @@ function licRender(){
 }
 function licClose(k){licLS('up_licx',k);licRender()}
 function licBackup(){try{exportLocal('license')}catch(e){toast('Не удалось скачать копию',true)}}
+function licOff(){
+  if(RENT)return;
+  if(!confirm('Отключить лицензию? Программа станет обычной, без связи с центром управления. Данные не пострадают.'))return;
+  LIC.st=null;licLS('up_lic',null);licLS('up_licst',null);licLS('up_licx',null);if(state.set)delete state.set.lic;
+  try{localSave()}catch(e){}
+  licRender();render();toast('Лицензия отключена');
+}
 async function licFromLock(){const ok=await licActivate($('lk-key').value,$('lk-srv').value);if(ok){licLS('up_licsrv',licCfg().srv);licRender()}}
 async function licChange(p){const key=$(p+'-key').value;const c=licCfg();if(await licActivate(key,c&&c.srv,false))licRender()}
 function licPanel(){
@@ -7469,7 +7476,7 @@ function licPanel(){
   return `<div class="panel" id="licPanel"><h2>Лицензия</h2>
     <div class="note" style="margin:0 0 8px">Состояние: <b>${stn}</b>${pc&&pc.paidUntil?` · оплачено до <b>${pc.paidUntil==='2099-12-31'?'без срока':dmy(pc.paidUntil)}</b>`:''}${pc&&pc.branch?` · филиал <b>${esc(pc.branch.name)}</b> (${esc(pc.branch.id)})`:''}${pc&&pc.tenant&&pc.tenant.name?` · компания <b>${esc(pc.tenant.name)}</b>`:''}</div>
     <div class="note" style="margin:0 0 8px">Ключ: <b>${esc(c.key.slice(0,7))}…${esc(c.key.slice(-4))}</b> · центр: ${esc(c.srv)} · последняя проверка: ${LIC.st&&LIC.st.at?dtm(isoOf(new Date(LIC.st.at)),new Date(LIC.st.at).toTimeString().slice(0,5)):'ещё не было'}</div>
-    <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="licBeat(true).then(()=>toast('Проверено'))">Проверить сейчас</button><button class="btn sm ghost" onclick="licPanelChange()">Заменить ключ</button></div></div>`;
+    <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="licBeat(true).then(()=>toast('Проверено'))">Проверить сейчас</button><button class="btn sm ghost" onclick="licPanelChange()">Заменить ключ</button>${RENT?'':'<button class="btn sm ghost" onclick="licOff()">Отключить лицензию</button>'}</div></div>`;
 }
 function licSettingsRefresh(){const p=$('licPanel');if(p&&state.page==='settings'&&state.setTab==='sec')p.outerHTML=licPanel()}
 async function licPanelActivate(){if(await licActivate($('lc-key').value,$('lc-srv').value))render()}
