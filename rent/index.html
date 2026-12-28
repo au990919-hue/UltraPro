@@ -1815,6 +1815,7 @@ function saveToOrder(){
   state.pv=v;logAct(`Бланк ${o.status==='Выдан'?'выданного ':''}заказа №${o.id} сохранён (сумма ${money(o.price)}, гарантия до ${o.months} мес., строк работ ${(o.wl||[]).length})${notes.length?', '+notes.join(', '):''}`);toast('Сохранено в заказе');
 }
 
+addEventListener('resize',()=>{if($('paperWrap')&&$('paperWrap').classList.contains('open')&&!state.instMode&&$('sheetBox'))fitSheet()});addEventListener('orientationchange',()=>setTimeout(()=>{if($('paperWrap')&&$('paperWrap').classList.contains('open')&&!state.instMode&&$('sheetBox'))fitSheet()},250));
 function fitSheet(){
   const box=$('sheetBox');if(!box)return;
   const sh=box.firstElementChild;sh.style.transform='none';
@@ -2655,7 +2656,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.86';
+const BUILD='2026-11-10.87';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
@@ -3773,6 +3774,7 @@ function drawSlip(){
     <div class="thanks"><b>${esc(thanks[0])}</b>${esc(thanks[1])}</div>
     <div class="s-foot"><div>${fc([['pin',city],['tg',tg],['ig',ig]])}${fc(phones.map(x=>['ph',x]))}</div><div class="logo-sm"><div>${logoSmall(sl)}</div><small>${esc(w.slice(0,2).join(' '))}</small></div></div>
   </div></div>`;
+  fitSheet();
 }
 function saveSlip(){
   const v=slipRead();
