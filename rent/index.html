@@ -2647,7 +2647,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.81';
+const BUILD='2026-11-10.82';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
@@ -7489,13 +7489,21 @@ async function licFetch(path,body){
     return {status:r.status,json:await r.json().catch(()=>({}))};
   }finally{clearTimeout(to)}
 }
-function licMetrics(){
+/* история по дням для центра: [дата, приход, расход, новых заказов] (без переводов между кассами) */
+function licHist(){
+  const min=addDays(-399),h={},row=d=>h[d]||(h[d]=[0,0,0]);
+  state.cash.forEach(c=>{if(c.xfer||!c.date||c.date<min)return;const r=row(c.date);if(c.sum>0)r[0]+=c.sum;else if(c.sum<0)r[1]+=-c.sum});
+  state.orders.forEach(o=>{const d=String(o.date||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>=min)row(d)[2]++});
+  return Object.keys(h).sort().map(d=>[d,Math.round(h[d][0]*100)/100,Math.round(h[d][1]*100)/100,h[d][2]]);
+}
+function licMetrics(full){
   const t=today(),ym=t.slice(0,7),inc=state.cash.filter(c=>c.sum>0&&!c.xfer),out=state.cash.filter(c=>c.sum<0&&!c.xfer);
   const sum=(l,f)=>Math.round(l.filter(f).reduce((a,c)=>a+Math.abs(c.sum),0)*100)/100;
   const cl=new Set(state.orders.map(o=>phoneDigits(o.phone).slice(-9)).filter(Boolean));
   return {today:sum(inc,c=>c.date===t),month:sum(inc,c=>String(c.date).startsWith(ym)),total:sum(inc,()=>true),expMonth:sum(out,c=>String(c.date).startsWith(ym)),
     orders:state.orders.length,ordersOpen:state.orders.filter(watchOpen).length,ordersMonth:state.orders.filter(o=>String(o.date).startsWith(ym)).length,
-    clients:cl.size,staff:state.staff.filter(m=>!m.off).length,cur:curCode(),shop:state.set.name||state.set.formName||'',ver:BUILD};
+    clients:cl.size,staff:state.staff.filter(m=>!m.off).length,cur:curCode(),shop:state.set.name||state.set.formName||'',ver:BUILD,
+    expToday:sum(out,c=>c.date===t),histFull:!!full,hist:licHist().filter(x=>full||x[0]>=addDays(-44))};
 }
 /* ответ центра: проверяем подпись, сохраняем */
 const licNonce=()=>{const a=new Uint8Array(10);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
@@ -7512,9 +7520,10 @@ async function licBeat(manual){
   const c=licCfg();if(!c||LIC.busy)return;
   LIC.busy=true;
   try{
-    const nonce=licNonce(),r=await licFetch('/api/license/hb',{cfg:c,post:{key:c.key,nonce,metrics:licMetrics()}});
+    const full=!LIC.histAt||Date.now()-LIC.histAt>864e5,nonce=licNonce(),r=await licFetch('/api/license/hb',{cfg:c,post:{key:c.key,nonce,metrics:licMetrics(full)}});
     if(r.status===404){LIC.st={bad:true,at:licNow()};licLS('up_licst',{bad:true,at:LIC.st.at})}
     else if(r.status===200){
+      if(full)LIC.histAt=Date.now();
       const pub=await licAccept(c,r.json,nonce);
       if(pub){c.pub=pub;licStoreCfg(c)}else if(manual)toast('Ответ центра не прошёл проверку подписи',true);
     }
@@ -7530,7 +7539,8 @@ async function licActivate(key,srv,quiet){
   if(!srv){if(!quiet)toast('Укажите адрес центра управления',true);return false}
   const c={key,srv,since:Date.now()};
   try{
-    const nonce=licNonce(),r=await licFetch('/api/license/hb',{cfg:c,post:{key,nonce,metrics:licMetrics()}});
+    const nonce=licNonce(),r=await licFetch('/api/license/hb',{cfg:c,post:{key,nonce,metrics:licMetrics(true)}});
+    if(r.status===200)LIC.histAt=Date.now();
     if(r.status===404){if(!quiet)toast('Такого ключа нет в центре управления',true);return false}
     if(r.status!==200){if(!quiet)toast('Центр управления ответил ошибкой '+r.status,true);return false}
     const pub=await licAccept(c,r.json,nonce);
