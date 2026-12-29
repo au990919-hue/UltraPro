@@ -143,11 +143,10 @@ body.ics-diamond .icon-prev{gap:22px;padding-left:22px}
 .invrow{display:grid;grid-template-columns:minmax(0,1fr) auto 112px;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line);border-radius:8px}.invrow.done{background:rgba(18,165,148,.06)}.invrow.flash{animation:ivflash .9s}@keyframes ivflash{0%{background:rgba(245,166,35,.45)}100%{background:rgba(18,165,148,.06)}}.invrow .ivn>b{display:block;overflow-wrap:anywhere}.invrow .ivn small{color:var(--muted,#6B7A90)}.ivf{display:flex;gap:4px;align-items:center}.ivf input{width:72px;text-align:center;font-size:18px;font-weight:700;padding:6px 4px}.ivf .btn{min-width:36px;padding:6px 8px}.ivb{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}.ivb.gray{background:#EEF1F5;color:#5B6B80}.ivb.ok{background:#DDF4EA;color:#17724A}.ivb.bad{background:#FDE4E1;color:#C0392B}.ivb.over{background:#FFF0D2;color:#9A6200}@media(max-width:640px){.invrow{grid-template-columns:minmax(0,1fr) auto}.invrow .ivd{grid-column:1/-1}}
 .altpay{display:flex;gap:8px;margin-top:8px}.altpay .btn{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center}
 .crv td{background:rgba(43,143,196,.11)}.crv-amt{text-align:right}.crn{display:block;width:max-content;max-width:100%;margin-top:4px;padding:2px 9px;border-radius:99px;background:rgba(43,143,196,.16);color:#1D6FA0;font-size:12px;font-weight:600;white-space:nowrap}.crn b{font-weight:800}
-.shiftbox{margin:-6px 2px 12px;padding:8px 12px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font-size:13px;line-height:1.35;cursor:pointer;user-select:none}
-.shiftbox:hover{background:rgba(255,255,255,.12)}.shiftbox .sh-t{font-weight:700}.shiftbox .sh-c{margin-top:2px;opacity:.92}.shiftbox .sh-c b{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.shiftbox .sh-n{font-size:11px;opacity:.7;margin-top:2px}.shiftbox .sh-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden}.shiftbox .sh-bar i{display:block;height:100%;background:#4FD1A5;border-radius:3px;transition:width 1s linear}
-.shiftbox.amb{border-color:#E8A93B}.shiftbox.amb .sh-bar i{background:#E8A93B}.shiftbox.amb .sh-c b{color:#FFC76A}.shiftbox.red{border-color:#E5584F}.shiftbox.red .sh-bar i{background:#E5584F}.shiftbox.red .sh-c b{color:#FF8B84;animation:shpulse 1.2s ease-in-out infinite}
-.shiftbox.off,.shiftbox.done,.shiftbox.wait{opacity:.82}.shiftbox.off .sh-t{font-weight:600}@keyframes shpulse{50%{opacity:.55}}
+.shiftbox{margin:-8px 4px 10px;padding:5px 10px;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:#fff;font-size:12px;line-height:1.3;cursor:pointer;user-select:none;box-shadow:inset 3px 0 0 rgba(79,209,165,.85)}
+.shiftbox:hover{background:rgba(255,255,255,.12)}.shiftbox .sh-t{font-weight:600;opacity:.85}.shiftbox .sh-c{opacity:.95}.shiftbox .sh-c b{font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.shiftbox.amb{box-shadow:inset 3px 0 0 #E8A93B}.shiftbox.amb .sh-c b{color:#FFC76A}.shiftbox.red{box-shadow:inset 3px 0 0 #E5584F}.shiftbox.red .sh-c b{color:#FF8B84;animation:shpulse 1.2s ease-in-out infinite}
+.shiftbox.off,.shiftbox.done,.shiftbox.wait{opacity:.8;box-shadow:inset 3px 0 0 rgba(255,255,255,.35)}@keyframes shpulse{50%{opacity:.55}}
 .shiftchip{display:none;padding:2px 9px;border-radius:99px;background:rgba(18,165,148,.16);color:#0E7C70;font-weight:700;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}.shiftchip.amb{background:rgba(232,169,59,.22);color:#9A6200}.shiftchip.red{background:rgba(229,88,79,.2);color:#B3342C}
 body:not(.compact) .shiftchip{display:none!important}
 aside{padding-top:8px!important}body.compact aside{padding-top:8px!important}
@@ -2672,7 +2671,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.95';
+const BUILD='2026-11-10.97';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
@@ -9611,7 +9610,7 @@ function cashVirtRows(){
 /* ---------- обратный отсчёт смены: график, таймер до конца, напоминания ---------- */
 const shT=(ru,uz)=>state.ui==='uz'?uz:ru;
 const shKey=()=>'up_shift_'+state.me;
-const shCfg=()=>Object.assign({show:true,before:[30,10],atEnd:true},alLoad(shKey(),{}));
+const shCfg=()=>Object.assign({show:true,before:[30,10],atEnd:false},alLoad(shKey(),{}));
 const shSave=c=>alSave(shKey(),c);
 function shNow(now){
   now=now||Date.now();
@@ -9633,7 +9632,7 @@ const shHM=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);retu
 const shMinTxt=m=>m>=60?shT(`${m/60} ч`,`${m/60} soat`):shT(`${m} мин`,`${m} daq`);
 function shiftTick(nowOverride){
   const now=nowOverride||Date.now(),box=$('shiftBox'),chip=$('shiftChip');
-  const hide=()=>{if(box&&box.style.display!=='none'){box.style.display='none';box.innerHTML=''}if(chip)chip.style.display='none'};
+  const hide=()=>{if(box){box.style.display='none';box.innerHTML='';box.dataset.k=''}if(chip)chip.style.display='none'};
   if(state.me==null){hide();return}
   const c=shCfg(),w=shNow(now);
   if(!c.show||!w||(w.kind==='none'&&isOwner())){hide();return}
@@ -9647,16 +9646,12 @@ function shiftTick(nowOverride){
       left=w.b-now;pc=Math.round((now-w.a)/(w.b-w.a)*100);cls=left<=10*60000?'red':left<=30*60000?'amb':'on';
       line2=`${shT('Осталось','Qoldi')} <b id="shLeft">${shFmt(left)}</b>`;chipTxt=shFmt(left);
     }else{cls='done';pc=100;line2=`${shT('Смена закончилась','Smena tugadi')} ${shHM(now-w.b)} ${shT('назад','oldin')}`;chipTxt=shT('смена окончена','smena tugadi')}
-    const bf=(c.before||[]).slice().sort((a,b)=>b-a),short=bf.every(m=>m<60);
-    const bTxt=bf.length?(short?shT(`за ${bf.join(' и ')} мин`,`${bf.join(' va ')} daq oldin`):shT('за ','')+bf.map(shMinTxt).join(shT(' и ',' va '))+shT('',' oldin')):'';
-    const eTxt=c.atEnd?shT('в конце','oxirida'):'';
-    line2+=`<div class="sh-n">${bTxt||eTxt?'🔔 '+[bTxt,eTxt].filter(Boolean).join(' + '):'🔕 '+shT('напоминания выключены','eslatmalar o\'chirilgan')}</div>`;
   }
   if(box){
-    const html=`<div class="sh-t">${line1}</div>${line2?`<div class="sh-c">${line2}</div>`:''}${w.kind==='work'?`<div class="sh-bar"><i style="width:${pc}%"></i></div>`:''}`;
+    const html=`<div class="sh-t">${line1}</div>${line2?`<div class="sh-c">${line2}</div>`:''}`;
     box.className='shiftbox '+cls;
-    const kk=cls+'|'+line1+'|'+(w.kind==='work'?Math.floor(now/60000):'')+'|'+(w.kind==='work'&&now>=w.a&&now<w.b?'run':line2)+'|'+JSON.stringify([c.before,c.atEnd,state.ui]);
-    if(box.dataset.k!==kk){
+    const kk=cls+'|'+line1+'|'+(w.kind==='work'?Math.floor(now/60000):'')+'|'+(w.kind==='work'&&now>=w.a&&now<w.b?'run':line2)+'|'+state.ui;
+    if(box.dataset.k!==kk||!box.innerHTML){
       /* перерисовываем раз в минуту; секунды обновляем только в цифрах */
       box.dataset.k=kk;box.innerHTML=html;
     }else{const l=$('shLeft');if(l)l.textContent=now<w.a?shFmt(w.a-now):shFmt(w.b-now)}
@@ -9712,7 +9707,7 @@ const UZ_RE=new RegExp(Object.keys(UZ_DICT).map(k=>{
   return (CYR.test(k[0])?'(?<!['+LET+'])':'')+e+(CYR.test(k[k.length-1])?'(?!['+LET+'])':'');
 }).join('|'),'g');
 const UZ_SKIP='.sheet,#brand,.lbrand';
-const ORIG=new WeakMap();
+const ORIG=new WeakMap(),ORIGA=new WeakMap();
 function uzStr(s){
   if(!CYR.test(s))return s;
   let r=s.replace(UZ_RE,m=>UZ_DICT[m]??m);
@@ -9728,7 +9723,7 @@ function uzNode(n){
     const r=uzStr(t);if(r!==t){ORIG.set(n,t);n.nodeValue=r}
   }else if(n.nodeType===1){
     if(n.closest(UZ_SKIP))return;
-    if(!n.hasAttribute('data-nouz'))for(const a of ['placeholder','aria-label','title']){const v=n.getAttribute(a);if(v&&CYR.test(v)){const r=uzStr(v);if(r!==v)n.setAttribute(a,r)}}
+    if(!n.hasAttribute('data-nouz'))for(const a of ['placeholder','aria-label','title']){const v=n.getAttribute(a);if(v&&CYR.test(v)){const r=uzStr(v);if(r!==v){let o=ORIGA.get(n);if(!o){o={};ORIGA.set(n,o)}o[a]=v;n.setAttribute(a,r)}}}
     n.childNodes.forEach(uzNode);
   }
 }
@@ -9741,7 +9736,8 @@ new MutationObserver(ms=>{
 }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
 function setUI(l){
   state.ui=l;document.documentElement.lang=l;
-  if(l==='ru'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(ORIG.has(n)){n.nodeValue=ORIG.get(n);ORIG.delete(n)}}}
+  if(l==='ru'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(ORIG.has(n)){n.nodeValue=ORIG.get(n);ORIG.delete(n)}}
+    document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(e=>{const o=ORIGA.get(e);if(o){for(const a in o)e.setAttribute(a,o[a]);ORIGA.delete(e)}})}   /* подсказки полей и всплывающие названия тоже возвращаются на русский */
   if(state.me==null)showLogin();else render();
   if(l==='uz')uzNode(document.body);
 }
