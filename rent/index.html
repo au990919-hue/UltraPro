@@ -153,7 +153,7 @@ aside{padding-top:8px!important}body.compact aside{padding-top:8px!important}
 .bnbox{margin:8px 0;padding:10px 12px;border:1px dashed #C9A227;border-radius:12px;background:rgba(201,162,39,.08)}.bnbox input#bn-phone{margin-top:6px}.bnhint{margin:6px 0;padding:6px 10px;border-radius:10px;background:rgba(201,162,39,.14);color:#7A5C00;font-size:13px}
 .imw{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel)}.imw-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.imw-box{margin:0 auto;border-radius:10px;overflow:hidden;background:#fff;position:relative;border:1px solid var(--line)}.imw-box iframe{border:0;display:block;transform-origin:0 0;background:#fff}.imw-cal{margin-top:8px;padding:8px;border-radius:10px;background:var(--soft,#EEF2F5)}.imw-cal input[type=range]{width:100%}
 .payinfo{padding:6px 0;line-height:1.5}.payinfo>div{margin:1px 0}.macts{flex-wrap:wrap}.bnb{color:#B07A00;border-color:#E8C97A}
-.amc{display:flex;align-items:center;justify-content:center;gap:4px}.amb{width:26px;height:26px;border-radius:8px;border:1.5px solid #CBD5DF;background:#fff;color:#8A97A8;font-weight:800;font-size:13px;line-height:1;cursor:pointer;padding:0;flex:0 0 auto}.amb.l:hover,.amb.l.on{background:#E5584F;border-color:#E5584F;color:#fff}.amb.r:hover,.amb.r.on{background:#12A594;border-color:#12A594;color:#fff}.amt{font-size:11px;font-weight:700;line-height:1.25;margin-top:2px}.amchip{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:4px 8px!important;max-width:100%}.amchip .amt{white-space:nowrap}.nmlink{cursor:pointer;border-bottom:1px dotted currentColor}.sctbl .amc .shift{flex:1;min-width:92px}
+.amc{display:flex;align-items:center;justify-content:center;gap:4px}.amb{height:32px;min-width:32px;border-radius:10px;border:1.5px solid #CBD5DF;background:#fff;color:#6B7A90;font-weight:800;font-size:13px;line-height:1;cursor:pointer;padding:0 8px;flex:0 0 auto}.amb.pill{padding:0 12px;background:#12A594;border-color:#12A594;color:#fff;white-space:nowrap}.amb.pill:hover{background:#0E8F80}.amb.undo{font-size:17px;padding:0}.amb.undo:hover{background:#FDE4E1;border-color:#E5584F;color:#C0392B}.amc3{display:flex;flex-direction:column;align-items:center;gap:3px}.amtop{display:flex;align-items:center;justify-content:center;gap:6px}.amtime{font-weight:700;font-size:12px;color:#17724A;background:rgba(43,182,115,.14);padding:3px 8px;border-radius:8px;white-space:nowrap}.amis{display:inline-flex;gap:4px;align-items:center;justify-content:center}.ami{display:inline-block;padding:3px 7px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap;line-height:1.15}.ami.g{background:#DDF4EA;color:#17724A}.ami.g2{background:#EEF8F3;color:#3D8B66}.ami.a{background:#FFF0D2;color:#9A6200}.ami.r{background:#FDE4E1;color:#C0392B}.ami.m{background:#EEF1F5;color:#6B7A90}.sctbl td.today.sc{padding:4px 6px}.sctbl th.today,.sctbl td.today.sc{width:1%}
 .warnc{color:#B26A00;font-weight:600}.instbar{height:6px;background:rgba(0,0,0,.08);border-radius:99px;overflow:hidden;margin:6px 0 4px}.instbar i{display:block;height:100%;background:var(--brand,#12A594);border-radius:99px}
 .sheet.inst{padding:0;font-size:13.5px}
 .sheet.inst .isc{padding:12px 40px 12px;width:794px;transform-origin:top left}
@@ -2697,7 +2697,7 @@ function showUpdateBar(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaPrompt=e});
 window.addEventListener('appinstalled',()=>{window.__pwaPrompt=null});
 function pwaInstall(){const e=window.__pwaPrompt;if(!e)return;e.prompt();e.userChoice.finally(()=>{window.__pwaPrompt=null;render()})}
-const BUILD='2026-11-10.105';
+const BUILD='2026-11-10.107';
 function installPanel(){
   const web=window.isSecureContext&&/^https?:/.test(location.protocol);
   return `<div class="panel"><h2>Установить как приложение</h2><p class="note" style="margin-top:0">На телефоне: меню браузера, затем «Установить приложение» или «Добавить на главный экран». На компьютере: значок установки в адресной строке Chrome или Edge. Работает, когда программа открыта по обычному адресу сайта (https).${web?'':' Сейчас программа открыта как файл, установка недоступна.'}</p>${window.__pwaPrompt?'<div class="row"><button class="btn" onclick="pwaInstall()">Установить</button></div>':''}<p class="note">Версия программы: ${BUILD}</p><div class="row" style="justify-content:flex-start"><button class="btn ghost" onclick="checkUpdate(true)">Проверить обновление</button></div></div>`;
@@ -5435,7 +5435,7 @@ function scheduleView(){
     }).join('');
     return `<tr class="${m.id===state.me?'me':''}"><td class="nw"><b class="nmlink" onclick="schStaffCard(${m.id})">${esc(m.name)}</b><div class="note">${esc(roleName(m))}</div></td>${cells}<td class="nw"><b>${hrsTxt(hrs)}</b><div class="note">${wd} дн.</div></td></tr>`;
   }).join('');
-  return `${schSearchHTML()}${nav}${sum}<div class="tblwrap"><table class="sctbl"><tr><th>Сотрудник</th>${head}<th>Итого</th></tr>${rows}</table></div><p class="note">Зелёным отмечены рабочие дни (в неделе видно начало и конец смены), серым выходные. ${own?'Нажмите на ячейку, чтобы изменить день.':'График вносит и меняет только владелец.'}</p>`;
+  return `${nav}${sum}${schSearchHTML()}<div class="tblwrap"><table class="sctbl"><tr><th>Сотрудник</th>${head}<th>Итого</th></tr>${rows}</table></div><p class="note">Зелёным отмечены рабочие дни (в неделе видно начало и конец смены), серым выходные. ${own?'Нажмите на ячейку, чтобы изменить день.':'График вносит и меняет только владелец.'}</p>`;
 }
 function schEdit(sid,d){
   if(!isOwner())return;
@@ -10572,17 +10572,23 @@ function attnStatusHTML(sid){
 }
 function attnBtns(sid,st){
   if(!attnCanMark())return ['',''];
-  return [`<button class="amb l ${st==='wait'?'on':''}" title="${shT('Не пришёл / опаздывает','Kelmadi / kechikmoqda')}" onclick="event.stopPropagation();schMark(${sid},'wait')">✕</button>`,`<button class="amb r ${st==='came'?'on':''}" title="${shT('Пришёл','Keldi')}" onclick="event.stopPropagation();schMark(${sid},'came')">✓</button>`];
+  return ['',st==='came'
+    ?`<button class="amb undo" title="${shT('Снять отметку прихода','Kelish belgisini olib tashlash')}" onclick="event.stopPropagation();schMark(${sid},'wait')">↺</button>`
+    :`<button class="amb r pill" title="${shT('Отметить приход','Kelishni belgilash')}" onclick="event.stopPropagation();schMark(${sid},'came')">✓ ${shT('Пришёл','Keldi')}</button>`];
+}
+function attnInfoHTML(sid){
+  const a=attnState(sid);if(!a.w||!attnShow())return '';
+  const box=(t,c)=>`<span class="ami ${c}">${t}</span>`,mn=shT('мин','daq');
+  if(a.st==='came'){return box(`${shT('пришёл','keldi')} ${a.rec.in}`,'g')+(a.late?box(`+${a.min} ${mn}`,a.min>10?'r':'a'):box(shT('вовремя','o\'z vaqtida'),'g2'))}
+  if(a.st==='wait'){return a.ended?box(shT('не явился','kelmadi'),'r'):a.started?box(shT('не пришёл','kelmadi'),'r')+box(`+${a.live} ${mn}`,a.over?'r':'m'):box(shT('не пришёл','hali kelmagan'),'r')}
+  if(a.started&&!a.ended&&a.over)return box(shT('опаздывает','kechikmoqda'),'a')+box(`+${a.live} ${mn}`,'a');
+  return box(a.started?shT('нет отметки','belgi yo\'q'):shT('ожидается','kutilmoqda'),'m');
 }
 function attnCell(m,r){
-  const a=attnState(m.id),[l,rt]=attnBtns(m.id,a.st);
-  return `<div class="amc">${l}<div class="shift w">${r.from}–${r.to}<div class="amt" data-am="${m.id}">${attnStatusHTML(m.id)}</div></div>${rt}</div>`;
+  const a=attnState(m.id),[,b]=attnBtns(m.id,a.st);
+  return `<div class="amc3"><div class="amtop"><span class="amtime">${r.from}–${r.to}</span>${b}</div><div class="amis" data-am2="${m.id}">${attnInfoHTML(m.id)}</div></div>`;
 }
-function schSumChip(m,r){
-  if(!attnShow())return `<span class="shift w">${esc(m.name)} · ${r.from}–${r.to}</span>`;
-  const a=attnState(m.id),[l,rt]=attnBtns(m.id,a.st);
-  return `<span class="shift w amchip">${l}<span class="nmlink" onclick="schStaffCard(${m.id})">${esc(m.name)}</span> · ${r.from}–${r.to} <span class="amt" data-am="${m.id}">${attnStatusHTML(m.id)}</span>${rt}</span>`;
-}
+function schSumChip(m,r){return `<span class="shift w"><span class="nmlink" onclick="schStaffCard(${m.id})">${esc(m.name)}</span> · ${r.from}–${r.to}</span>`}
 function schMark(sid,kind){
   if(!attnCanMark()){toast(shT('Нет права отмечать приход','Kelishni belgilash huquqi yo\'q'),true);return}
   const now=Date.now(),w=shNowFor(sid,now);
@@ -10626,6 +10632,7 @@ function schMarkEditGo(sid){
 function schLiveTick(){
   if(state.page!=='schedule'||state.scTab==='late')return;
   document.querySelectorAll('[data-am]').forEach(e=>{e.innerHTML=attnStatusHTML(+e.dataset.am)});
+  document.querySelectorAll('[data-am2]').forEach(e=>{e.innerHTML=attnInfoHTML(+e.dataset.am2)});
 }
 setInterval(schLiveTick,30000);
 /* ---- умный поиск по имени и должности ---- */
